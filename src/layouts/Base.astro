@@ -4,7 +4,9 @@ import { SITE_ORIGIN, BRAND, CF_BEACON_TOKEN } from '../config/site';
 import { TOOLS } from '../data/tools';
 interface Props { title: string; description: string; jsonld?: object[]; lang?: string }
 const { title, description, jsonld = [], lang = 'en' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, SITE_ORIGIN).href;
+// Pages are built as /page.html but served at /page; the canonical URL has no extension.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const canonical = new URL(path, SITE_ORIGIN).href;
 ---
 <!doctype html>
 <html lang={lang}>
