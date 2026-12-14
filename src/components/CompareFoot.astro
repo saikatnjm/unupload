@@ -1,0 +1,10 @@
+---
+import { CHECKED, type Competitor } from '../data/compare';
+interface Props { c: Competitor }
+const { c } = Astro.props;
+---
+<p class="muted small foot">
+  {c.name} facts are taken from {c.site}’s own pricing and help pages, checked on {CHECKED}. Plans change, so check their
+  current pricing before you decide. {c.name} is a trademark of its owner; Unupload is not affiliated with or endorsed by {c.name}.
+</p>
+<style>.foot{margin-top:2.5rem;border-top:1px solid var(--border);padding-top:1rem}</style>

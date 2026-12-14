@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { LICENSES } from '../data/licenses';
+---
+<Base title="Open-source licenses | Unupload" description="The open-source software and AI models Unupload uses, and their licenses.">
+  <h1>Open-source licenses</h1>
+  <p class="muted">Unupload is built on open-source software and openly licensed AI models. Each one allows commercial use.</p>
+  <table>
+    <thead><tr><th>Project</th><th>Used for</th><th>License</th></tr></thead>
+    <tbody>{LICENSES.map((l) => <tr><td><a href={l.url} rel="noopener">{l.name}</a></td><td>{l.use}</td><td>{l.license}</td></tr>)}</tbody>
+  </table>
+</Base>
+<style>
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.55rem .5rem .55rem 0;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:600}
+</style>

@@ -1,0 +1,45 @@
+---
+// Shared tool UI: file picker, model + language choice, progress, errors. Tool-specific output goes in the slot.
+interface Props { accept: string; formats: string; action: string }
+const { accept, formats, action } = Astro.props;
+const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['id', 'Indonesian'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['mr', 'Marathi'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
+---
+<section class="tool" data-tool data-accept={accept}>
+  <div class="drop" data-drop role="button" tabindex="0" aria-label="Choose a file">
+    <span class="btn" data-pick>Choose file</span>
+    <span class="muted">or drop it here · {formats}</span>
+  </div>
+  <div class="file" data-file hidden>
+    <span data-name></span><button class="link" type="button" data-change>Change</button>
+  </div>
+  <div class="opts" data-opts hidden>
+    <label>Model <select data-model></select></label>
+    <label>Language <select data-lang>{LANGS.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+    <button class="btn" type="button" data-start>{action}</button>
+  </div>
+  <div class="status" data-status hidden aria-live="polite">
+    <div class="bar"><i data-bar></i></div>
+    <div class="row"><span data-label></span><button class="link" type="button" data-cancel>Cancel</button></div>
+  </div>
+  <p class="err" data-err hidden role="alert"></p>
+  <slot />
+  <p class="badge">Your files never leave your device</p>
+</section>
+<style is:global>
+.tool{margin:1.5rem 0 0}
+.drop{border:1.5px dashed var(--border);border-radius:var(--radius);padding:2.2rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center;cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.drop .muted{font-size:.9rem}
+.file{display:flex;gap:.75rem;align-items:baseline;padding:.9rem 0;border-bottom:1px solid var(--border);word-break:break-all}
+.opts{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:end;padding:1rem 0}
+.opts label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--muted)}
+.opts .btn{margin-left:auto}
+@media (max-width:520px){.opts .btn{width:100%;justify-content:center;margin:0}.opts label{flex:1}}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline}
+.status{padding:1rem 0}
+.bar{height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.status .row{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-top:.45rem}
+.err{color:var(--danger)}
+.tool .badge{margin-top:1rem}
+</style>

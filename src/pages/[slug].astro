@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolShell from '../components/ToolShell.astro';
+import TranscribeScript from '../components/TranscribeScript.astro';
+import SubtitlesScript from '../components/SubtitlesScript.astro';
+import { TOOLS, toolBySlug, type Tool } from '../data/tools';
+import { COMPETITORS } from '../data/compare';
+import { SITE_ORIGIN, BRAND } from '../config/site';
+
+export function getStaticPaths() {
+  return TOOLS.en.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+const url = new URL(`/${tool.slug}`, SITE_ORIGIN).href;
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: `${tool.h1} – ${BRAND.name}`, url,
+    applicationCategory: 'MultimediaApplication', operatingSystem: 'Any (web browser)', description: tool.description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+const related = tool.related.map((s) => toolBySlug('en', s)!).filter(Boolean);
+const isVideo = tool.key === 'subtitles';
+const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
+---
+<Base title={tool.title} description={tool.description} jsonld={jsonld}>
+  <h1>{tool.h1}</h1>
+  <p class="muted lead">{tool.lead}</p>
+
+  <ToolShell
+    accept={isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.mkv,.mov'}
+    formats={isVideo ? 'MP4, MOV, WebM' : 'MP3, WAV, M4A, MP4, MOV'}
+    action={isVideo ? 'Generate subtitles' : 'Transcribe'}
+  >
+    {tool.key === 'transcribe' && (
+      <div class="out" data-out hidden>
+        <textarea rows="12" aria-label="Transcript" spellcheck="false"></textarea>
+        <p class="muted small" data-meta></p>
+        <div class="dl">
+          <button class="btn" type="button" data-dl="txt">Download TXT</button>
+          <button class="btn ghost" type="button" data-dl="srt">SRT</button>
+          <button class="btn ghost" type="button" data-dl="docx">DOCX</button>
+          <button class="btn ghost" type="button" data-dl="copy">Copy</button>
+        </div>
+      </div>
+    )}
+    {tool.key === 'subtitles' && (
+      <div class="out" data-out hidden>
+        <video controls playsinline preload="metadata"></video>
+        <label class="muted small" for="srt">Edit subtitles, then click outside the box to update the preview</label>
+        <textarea id="srt" rows="10" spellcheck="false"></textarea>
+        <p class="muted small" data-meta></p>
+        <div class="dl">
+          <button class="btn" type="button" data-dl="burn">Download video with subtitles</button>
+          <button class="btn ghost" type="button" data-dl="srt">SRT</button>
+          <button class="btn ghost" type="button" data-dl="vtt">VTT</button>
+        </div>
+      </div>
+    )}
+  </ToolShell>
+
+  <h2>How to {tool.h1.toLowerCase()}</h2>
+  <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
+
+  <h2>Questions</h2>
+  {tool.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+
+  {related.length > 0 && <>
+    <h2>Related tools</h2>
+    <ul class="rel">{related.map((r) => <li><a href={`/${r.slug}`}>{r.nav}</a></li>)}</ul>
+  </>}
+
+  {rivals.length > 0 && <>
+    <h2>Compared with</h2>
+    <ul class="rel">{rivals.map((c) => <li><a href={`/compare/${c.slug}-vs-unupload`}>{c.name} vs Unupload</a></li>)}</ul>
+  </>}
+</Base>
+
+{tool.key === 'transcribe' && <TranscribeScript />}
+{tool.key === 'subtitles' && <SubtitlesScript />}
+
+<style is:global>
+.lead{margin:0;max-width:38rem}
+.out{padding:.5rem 0}
+.out textarea{width:100%;font:inherit;line-height:1.5;resize:vertical}
+.out video{width:100%;max-height:60vh;background:#000;border-radius:var(--radius);margin-bottom:.75rem}
+.small{font-size:.85rem}
+.dl{display:flex;flex-wrap:wrap;gap:.5rem}
+</style>

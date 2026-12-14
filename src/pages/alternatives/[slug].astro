@@ -1,0 +1,47 @@
+---
+// "Free <competitor> alternative": short, task-first. The detailed side-by-side lives on /compare/<slug>-vs-unupload.
+import Base from '../../layouts/Base.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import CompareFoot from '../../components/CompareFoot.astro';
+import { COMPETITORS, BENCH, type Competitor } from '../../data/compare';
+import { toolBySlug } from '../../data/tools';
+
+export function getStaticPaths() {
+  return COMPETITORS.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Competitor };
+const tool = toolBySlug('en', c.tool)!;
+const Task = c.task.replace(/\b\w/g, (m) => m.toUpperCase());
+const faq = [
+  { q: `Is Unupload really free?`, a: `Yes. There is no paid plan, so there is nothing to upsell: no watermark, no minute allowance and no account. The AI runs on your own device, which is why it costs us almost nothing to offer.` },
+  { q: `Is my file uploaded?`, a: `No. The speech model downloads to your browser once and runs there. You can check: open your browser’s developer tools, go to the Network tab, and run a file. It never appears in any request.` },
+  { q: `Is it as accurate as ${c.name}?`, a: `Unupload uses OpenAI’s open-source Whisper speech model. Pick the Small model for the best accuracy, or Tiny for speed on phones. Clear audio matters more than the tool.` },
+  { q: `How fast is it?`, a: `It depends on your device. On ${BENCH.device}, ${BENCH.transcribe}. Newer laptops with GPU support are faster.` },
+];
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+---
+<Base
+  title={`Free ${c.name} Alternative for ${Task}: ${c.task === 'transcription' ? 'No Limits' : 'No Watermark'}, No Signup | Unupload`}
+  description={`${c.hook} Unupload does ${c.task} free in your browser: no watermark, no limits, no upload.`}
+  jsonld={jsonld}
+>
+  <h1>A free {c.name} alternative for {c.task}</h1>
+  <p class="muted lead">{c.hook} Unupload does it free in your browser, with no watermark, no limits and nothing uploaded.</p>
+  <p><a class="btn" href={`/${tool.slug}`}>{tool.h1} free</a></p>
+
+  <h2>What you get for free</h2>
+  <CompareTable c={c} />
+  <p class="small"><a href={`/compare/${c.slug}-vs-unupload`}>Full {c.name} vs Unupload comparison, with sources</a></p>
+
+  <h2>How to switch</h2>
+  <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
+
+  <h2>When {c.name} is the better choice</h2>
+  <ul>{c.theyWin.map((w) => <li>{w}</li>)}</ul>
+
+  <h2>Questions</h2>
+  {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+
+  <CompareFoot c={c} />
+</Base>
+<style>.lead{margin:0 0 1rem;max-width:40rem}.small{font-size:.9rem}</style>

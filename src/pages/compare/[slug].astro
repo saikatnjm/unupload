@@ -1,0 +1,49 @@
+---
+// "<Competitor> vs Unupload": the detailed, sourced comparison.
+import Base from '../../layouts/Base.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import CompareFoot from '../../components/CompareFoot.astro';
+import { COMPETITORS, BENCH, CHECKED, type Competitor } from '../../data/compare';
+import { toolBySlug } from '../../data/tools';
+
+export function getStaticPaths() {
+  return COMPETITORS.map((c) => ({ params: { slug: `${c.slug}-vs-unupload` }, props: { c } }));
+}
+const { c } = Astro.props as { c: Competitor };
+const tool = toolBySlug('en', c.tool)!;
+const Task = c.task.replace(/\b\w/g, (m) => m.toUpperCase());
+const month = CHECKED.split(' ').slice(1).join(' ');
+const isVideo = c.task === 'auto subtitles';
+---
+<Base
+  title={`${c.name} vs Unupload: Free ${Task} Compared (${month}) | Unupload`}
+  description={`${c.name} vs Unupload for ${c.task}: watermark, limits, privacy and speed compared, with sources. Checked ${CHECKED}.`}
+>
+  <h1>{c.name} vs Unupload</h1>
+  <p class="muted lead">Both do {c.task}. {c.name} is a cloud service with a free plan and paid upgrades. Unupload runs the AI in your browser, so it’s free with no limits, but speed depends on your device. Here’s what each gives you for free, checked {CHECKED}.</p>
+
+  <h2>Side by side</h2>
+  <CompareTable c={c} sources />
+
+  <h2>Speed: what we measured</h2>
+  <p>We tested Unupload on {BENCH.device}, which is a slow case. Machines with GPU support are faster.</p>
+  <ul>
+    <li>{isVideo ? BENCH.subtitles : BENCH.transcribe}</li>
+    {isVideo ? <li>{BENCH.burn}</li> : <li>{BENCH.subtitles}</li>}
+    <li>{BENCH.big}</li>
+  </ul>
+  <p class="muted">We didn’t time {c.name}: its speed depends on your upload and their servers, not your device.</p>
+
+  <h2>Where {c.name} is better</h2>
+  <ul>{c.theyWin.map((w) => <li>{w}</li>)}</ul>
+
+  <h2>Where Unupload is better</h2>
+  <ul>{c.weWin.map((w) => <li>{w}</li>)}</ul>
+
+  <h2>Verdict</h2>
+  <p>Need a full editor, team features or the fastest result on a slow phone? {c.name} is a good pick and worth paying for. Need {c.task} without a watermark, limits or an account, or have a file you’d rather not upload? Use Unupload.</p>
+  <p><a class="btn" href={`/${tool.slug}`}>{tool.h1} free</a> <a class="btn ghost" href={`/alternatives/${c.slug}`}>Free {c.name} alternative</a></p>
+
+  <CompareFoot c={c} />
+</Base>
+<style>.lead{margin:0;max-width:40rem}</style>

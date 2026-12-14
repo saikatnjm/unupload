@@ -1,0 +1,36 @@
+---
+import type { Competitor } from '../data/compare';
+interface Props { c: Competitor; sources?: boolean }
+const { c, sources = false } = Astro.props;
+---
+<div class="cmp-wrap">
+<table class="cmp">
+  <thead><tr><th></th><th>{c.name} free plan</th><th>Unupload</th></tr></thead>
+  <tbody>
+    {c.rows.map((r) => (
+      <tr>
+        <th scope="row">{r.feature}</th>
+        <td data-l={c.name}>{r.them}{sources && r.src && <> <a class="src" href={r.src} rel="nofollow noopener">source</a></>}</td>
+        <td class="us" data-l="Unupload">{r.us}</td>
+      </tr>
+    ))}
+    <tr><th scope="row">Price</th><td data-l={c.name}>Free plan, paid plans to lift limits</td><td class="us" data-l="Unupload">Free</td></tr>
+  </tbody>
+</table>
+</div>
+<style>
+.cmp-wrap{margin:1rem 0}
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:.6rem .6rem .6rem 0;border-bottom:1px solid var(--border)}
+.cmp thead th{font-weight:600}
+.cmp tbody th{font-weight:500;color:var(--muted);width:30%}
+.cmp td.us{color:var(--text);font-weight:500}
+.src{font-size:.8rem;color:var(--muted)}
+@media (max-width:560px){
+  .cmp thead{display:none}
+  .cmp tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--border)}
+  .cmp th,.cmp td{display:block;border:0;padding:.15rem 0;width:auto}
+  .cmp tbody th{color:var(--text);font-weight:600;width:auto}
+  .cmp td::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}
+}
+</style>

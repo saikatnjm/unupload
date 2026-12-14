@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import { SITE_ORIGIN, BRAND, CF_BEACON_TOKEN } from '../config/site';
+import { TOOLS } from '../data/tools';
+interface Props { title: string; description: string; jsonld?: object[]; lang?: string }
+const { title, description, jsonld = [], lang = 'en' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_ORIGIN).href;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content={BRAND.name} />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<script is:inline src="/signature.js" defer></script>
+{jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/">un<span>upload</span></a>
+  <nav><a href="/#tools">Tools</a></nav>
+</div></header>
+<main><div class="wrap"><slot /></div></main>
+<footer class="bot"><div class="wrap">
+  {TOOLS.en.map((t) => <a href={`/${t.slug}`}>{t.nav}</a>)}
+  <br /><a href="/compare">Compare</a><a href="/licenses">Licenses</a><a href="/privacy">Privacy</a>
+  <p class="muted" style="margin:.75rem 0 0">{BRAND.tagline}</p>
+</div></footer>
+<script is:inline>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))</script>
+{CF_BEACON_TOKEN && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>}
+</body>
+</html>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOOLS } from '../data/tools';
+import { BRAND, SITE_ORIGIN } from '../config/site';
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: SITE_ORIGIN }];
+---
+<Base title="Unupload: Free AI Media Tools That Never Upload Your Files" description={`${BRAND.tagline} Free, no signup, no watermark, no limits.`} jsonld={jsonld}>
+  <h1>{BRAND.tagline}</h1>
+  <p class="muted" style="margin:0">Free, no signup, no watermark, no limits. The AI runs on your device, so your files stay private.</p>
+  <h2 id="tools">Tools</h2>
+  <ul class="tools">
+    {TOOLS.en.map((t) => <li><a href={`/${t.slug}`}><b>{t.nav}</b><span class="muted">{t.lead.split('. ')[0]}.</span></a></li>)}
+    <li class="soon muted">Coming next: vocal remover, background remover, video and audio converter</li>
+  </ul>
+  <h2>Why no upload?</h2>
+  <p class="muted">Most online tools send your file to their servers, then limit what you get for free. Unupload downloads the AI model to your browser once and does the work on your own device. Nothing to upload means nothing to cap, queue or watermark.</p>
+</Base>
+<style>
+.tools{list-style:none;padding:0;margin:0}
+.tools a{display:flex;flex-direction:column;padding:.9rem 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)}
+.tools a:hover b{color:var(--accent)}
+.tools b{font-weight:600}
+.soon{padding:.9rem 0;font-size:.9rem}
+</style>
