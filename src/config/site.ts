@@ -19,3 +19,6 @@ export const CF_BEACON_TOKEN = 'a43613d1ad084363b8cecb6f9a853ace';
 // Where the ONNX runtime .wasm files come from (they exceed the 25 MiB Pages file limit).
 // Empty = transformers.js default (jsDelivr). Later: R2 bucket URL ending in '/'.
 export const RUNTIME_HOST = '';
+
+// Google Search Console ownership tag (home page only). Keep it: removing it un-verifies the site.
+export const GSC_VERIFICATION = '276Sv_IONvRZdVlnNPs99A_nGS5O3Sn4w9RyAmufPQA';

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE_ORIGIN, BRAND, CF_BEACON_TOKEN } from '../config/site';
+import { SITE_ORIGIN, BRAND, CF_BEACON_TOKEN, GSC_VERIFICATION } from '../config/site';
 import { TOOLS } from '../data/tools';
 interface Props { title: string; description: string; jsonld?: object[]; lang?: string }
 const { title, description, jsonld = [], lang = 'en' } = Astro.props;
@@ -23,6 +23,7 @@ const canonical = new URL(path, SITE_ORIGIN).href;
 <meta property="og:site_name" content={BRAND.name} />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+{path === "/" && GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <script is:inline src="/signature.js" defer></script>
