@@ -14,7 +14,7 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
 // Cloudflare Web Analytics token (empty = analytics off). Set once the Pages site exists.
-export const CF_BEACON_TOKEN = '';
+export const CF_BEACON_TOKEN = 'a43613d1ad084363b8cecb6f9a853ace';
 
 // Where the ONNX runtime .wasm files come from (they exceed the 25 MiB Pages file limit).
 // Empty = transformers.js default (jsDelivr). Later: R2 bucket URL ending in '/'.
