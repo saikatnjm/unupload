@@ -29,6 +29,7 @@ const isVideo = tool.key === 'subtitles';
 const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 ---
 <Base title={tool.title} description={tool.description} jsonld={jsonld}>
+  <div class="first">
   <section class="center">
     <h1>{tool.h1}</h1>
     <p class="lead">{tool.lead}</p>
@@ -36,10 +37,8 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 
   <ToolShell
     accept={isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.mkv,.mov'}
-    formats={isVideo ? 'MP4, MOV, WebM' : 'MP3, WAV, M4A, MP4, MOV'}
     action={isVideo ? 'Generate subtitles' : 'Transcribe'}
     pick={isVideo ? 'Choose a video' : 'Choose audio or video'}
-    perks={tool.perks}
   >
     {tool.key === 'transcribe' && (
       <div class="out" data-out hidden>
@@ -67,6 +66,7 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
       </div>
     )}
   </ToolShell>
+  </div>
 
   <section class="band how">
     <h2>How to {tool.h1.toLowerCase()}</h2>

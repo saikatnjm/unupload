@@ -7,8 +7,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BR
 ---
 <Base title="Unupload: Free AI Media Tools That Never Upload Your Files" description={`${BRAND.tagline} Free, no signup, no watermark, no limits.`} jsonld={jsonld}>
   <section class="hero center">
-    <h1>AI video, audio and image tools that <span class="hl">never upload</span> your files</h1>
-    <p class="lead">Free, no signup, no watermark, no limits. The AI runs in your browser, so your files stay on your device.</p>
+    <h1>AI media tools that <span class="hl">never upload</span> your files</h1>
     <ul class="chips">
       <li><Icon name="cloud-off" size={16} />No upload</li>
       <li><Icon name="user-off" size={16} />No signup</li>
@@ -22,13 +21,13 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BR
     {TOOLS.en.map((t) => (
       <li><a class="card" href={`/${t.slug}`}>
         <span class="ic"><Icon name={t.icon} size={22} /></span>
-        <b>{t.nav}</b>{t.card}
+        <b>{t.nav}</b>
       </a></li>
     ))}
     {UPCOMING.map((u) => (
       <li><div class="card soon">
         <span class="ic"><Icon name={u.icon} size={22} /></span>
-        <b>{u.name}<span class="tag">Soon</span></b>{u.card}
+        <b>{u.name}<span class="tag">Soon</span></b>
       </div></li>
     ))}
   </ul>

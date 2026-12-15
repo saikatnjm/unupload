@@ -7,8 +7,6 @@ export interface Tool {
   nav: string;           // short name for links
   short: string;         // header link label
   icon: IconName;
-  card: string;          // one line on the home tool card
-  perks: [IconName, string][]; // facts under the drop zone
   sample: { file: string; lines: [string, string][] }; // illustrative result, labelled "Example"
   title: string;         // <title>
   description: string;   // meta description
@@ -31,14 +29,12 @@ const en: Tool[] = [
     nav: 'Transcribe audio to text',
     short: 'Transcribe',
     icon: 'text',
-    card: 'Audio or video to text. Download TXT, SRT or DOCX.',
-    perks: [['lock', 'Stays on your device'], ['globe', 'About 99 languages'], ['download', 'TXT, SRT, DOCX']],
     sample: { file: 'interview.mp3 · English', lines: [['00:00', 'So tell me how the project started.'], ['00:04', 'It began as a weekend experiment,'], ['00:07', 'and then people started using it.']] },
     title: 'Transcribe Audio to Text Free, No Upload, No Limits | Unupload',
     description:
       'Free AI transcription that runs in your browser. Turn audio or video into text, SRT or DOCX. No upload, no signup, no minute limits.',
     h1: 'Transcribe audio to text',
-    lead: 'Free AI transcription for audio and video. No minute caps, no signup, and your file never leaves your device.',
+    lead: 'Free. No upload, no signup, no limits.',
     steps: [
       'Drop an audio or video file (MP3, WAV, M4A, MP4, MOV, WebM).',
       'Pick the language, or leave it on auto-detect, and press Transcribe.',
@@ -59,14 +55,12 @@ const en: Tool[] = [
     nav: 'Add subtitles to video',
     short: 'Subtitles',
     icon: 'cc',
-    card: 'Auto captions you can edit, then burn into the video.',
-    perks: [['lock', 'Stays on your device'], ['drop-off', 'No watermark'], ['download', 'SRT, VTT, MP4']],
     sample: { file: 'travel-vlog.mp4 · English', lines: [['1', 'We landed just before sunrise'], ['2', 'and the whole city was still asleep.'], ['3', 'First stop: the old market.']] },
     title: 'Add Subtitles to Video Free, No Watermark, No Upload | Unupload',
     description:
       'Auto-generate subtitles with AI in your browser. Export SRT or VTT, or burn captions into your video at full resolution. No watermark, no upload, no signup.',
     h1: 'Add subtitles to video',
-    lead: 'Auto-generate subtitles with AI, then download SRT, VTT or a captioned video. No watermark, full resolution, and your video never leaves your device.',
+    lead: 'Free. No upload, no watermark, no limits.',
     steps: [
       'Drop your video (MP4, MOV, WebM).',
       'Press Generate subtitles, then fix any words in the editor.',
@@ -86,9 +80,9 @@ const en: Tool[] = [
 export const TOOLS: Record<Locale, Tool[]> = { en };
 
 /** Shown on the home page as "soon"; no page yet. */
-export const UPCOMING: { name: string; icon: IconName; card: string }[] = [
-  { name: 'Vocal remover', icon: 'mic-off', card: 'Split a song into vocals and music.' },
-  { name: 'Remove background', icon: 'photo-off', card: 'Transparent PNG at full size.' },
-  { name: 'Convert video and audio', icon: 'convert', card: 'MP4, MOV, WebM, MP3 and more.' },
+export const UPCOMING: { name: string; icon: IconName }[] = [
+  { name: 'Vocal remover', icon: 'mic-off' },
+  { name: 'Remove background', icon: 'photo-off' },
+  { name: 'Convert video and audio', icon: 'convert' },
 ];
 export const toolBySlug = (lang: Locale, slug: string) => TOOLS[lang].find((t) => t.slug === slug);

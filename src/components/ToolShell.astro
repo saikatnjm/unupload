@@ -1,15 +1,15 @@
 ---
 // Shared tool UI: file picker, model + language choice, progress, errors. Tool-specific output goes in the slot.
-import Icon, { type IconName } from './Icon.astro';
-interface Props { accept: string; formats: string; action: string; pick: string; perks: [IconName, string][] }
-const { accept, formats, action, pick, perks } = Astro.props;
+import Icon from './Icon.astro';
+interface Props { accept: string; action: string; pick: string }
+const { accept, action, pick } = Astro.props;
 const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['id', 'Indonesian'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['mr', 'Marathi'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
 ---
 <section class="tool" data-tool data-accept={accept}>
   <div class="drop" data-drop role="button" tabindex="0" aria-label={pick}>
     <span class="up"><Icon name="upload" size={26} /></span>
     <span class="btn big" data-pick>{pick}</span>
-    <span class="fmt">or drop it here · {formats} · any length</span>
+    <span class="fmt">or drop a file here</span>
   </div>
   <div class="panel" data-opts hidden>
     <div class="file" data-file hidden>
@@ -27,7 +27,6 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
     <p class="err" data-err hidden role="alert"></p>
   </div>
   <slot />
-  <ul class="perks">{perks.map(([i, t]) => <li><Icon name={i} size={17} />{t}</li>)}</ul>
 </section>
 <style is:global>
 .tool{margin:2rem 0 0}

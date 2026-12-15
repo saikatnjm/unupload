@@ -15,7 +15,7 @@ The AI runs in your browser, so your files never leave your device.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/transcribe-dark.png">
-  <img src="docs/transcribe-light.png" width="720" alt="Unupload's transcribe page: a large 'Choose audio or video' button in a dashed drop area, with 'Stays on your device', 'About 99 languages' and 'TXT, SRT, DOCX' underneath">
+  <img src="docs/transcribe-light.png" width="720" alt="Unupload's transcribe page: the heading, 'Free. No upload, no signup, no limits.' and a large 'Choose audio or video' button in a dashed drop area">
 </picture>
 
 **[Open Unupload](https://unupload.pages.dev) · [Compare with other tools](https://unupload.pages.dev/compare) · [Licenses](https://unupload.pages.dev/licenses) · [Privacy](https://unupload.pages.dev/privacy) · [Buy me a coffee](https://buymeacoffee.com/njmsaikat)**
