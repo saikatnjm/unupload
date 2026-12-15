@@ -19,6 +19,9 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "@huggingface/transformers": "^4.3.2",
+    "@mediabunny/aac-encoder": "^1.66.7",
+    "@mediabunny/flac-encoder": "^1.66.7",
+    "@mediabunny/mp3-encoder": "^1.66.7",
     "astro": "^7.5.1",
     "mediabunny": "^1.66.7",
     "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"

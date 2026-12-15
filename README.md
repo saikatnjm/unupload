@@ -4,7 +4,7 @@
 
 **AI video, audio and image tools that never upload your files.**
 
-Transcribe audio, add subtitles to video, remove vocals from songs, remove backgrounds from photos of people and more, free, with no signup, no watermark and no limits.
+Transcribe audio, add subtitles to video, remove vocals from songs, remove backgrounds from photos of people, convert video and audio, and more, free, with no signup, no watermark and no limits.
 The AI runs in your browser, so your files never leave your device.
 
 ![Free](https://img.shields.io/badge/price-free-c2570c?style=flat-square)
@@ -45,13 +45,14 @@ Each competitor fact links to the vendor's own page, with the date it was checke
 | [Add subtitles to video](https://unupload.pages.dev/add-subtitles-to-video) | Auto captions you can edit, then download SRT or VTT, or burn them into the video at full resolution. | Live |
 | [Vocal remover](https://unupload.pages.dev/remove-vocals-from-song) | Split a song into a karaoke track and an a cappella. Download both as WAV. | Live |
 | [Background remover](https://unupload.pages.dev/remove-background-from-photo) | Photos of people to a full-size transparent PNG, or a JPG on white. Made for portraits; products and pets aren't handled well yet. | Live |
-| Video and audio converter | MP4, MOV, WebM, MP3 and more, one page per format pair | Planned |
+| [Video and audio converter](https://unupload.pages.dev/convert-video-and-audio) | MP4, MOV, MKV, WebM, MP3, WAV, FLAC and OGG. Instant when the file can be copied; otherwise re-encoded, with optional 1080p/720p/480p. Plus pages for MP4 to MP3, MOV to MP4, MKV to MP4, WebM to MP4, MP4 to WebM, video to MP3, WAV to MP3, M4A to MP3, FLAC to MP3 and MP3 to WAV. | Live |
 
 ## How it works
 
 - **Speech to text:** [OpenAI Whisper](https://github.com/openai/whisper) (Tiny, Base or Small, 8-bit) through [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime Web](https://onnxruntime.ai/). It uses WebGPU when the browser has it and falls back to WebAssembly on the CPU (multi-threaded, half your cores at most, so laptops stay cool).
 - **Vocal remover:** [Spleeter](https://github.com/deezer/spleeter), Deezer's 2-stem model (MIT), converted to ONNX with sherpa-onnx's Apache-2.0 script and pinned to a checked version. The STFT, masks and inverse STFT follow Deezer's reference code, with Deezer's "average" option above 11 kHz so the music keeps its high end.
 - **Background remover:** [MODNet](https://github.com/ZHKKKe/MODNet) portrait matting (code and models Apache-2.0), 8-bit ONNX (7 MB) through Transformers.js. We chose it over stronger general models because those were trained on data that forbids commercial use.
+- **Converter:** [Mediabunny](https://mediabunny.dev/) copies the video and audio into the new container when they already fit (fast, lossless) and otherwise re-encodes with the browser's encoders. MP3 uses [LAME](https://lame.sourceforge.io/) (LGPL), FLAC uses libFLAC (BSD), and AAC falls back to FFmpeg's AAC encoder (LGPL, no GPL parts) in browsers without one. A video is never returned without its picture or sound: if the browser can't encode a track, you get a clear message instead.
 - **Reading and writing media:** [Mediabunny](https://mediabunny.dev/) with the browser's WebCodecs. Files are read in pieces straight from disk, so large videos don't need to fit in memory. Burned-in subtitles are written to the browser's private file storage, then saved where you choose.
 - **Long recordings:** audio is cut into 30-second windows, the same way Whisper's reference code does it. Silent parts are skipped and the language is detected from the first speech.
 - **Heavy work runs in Web Workers**, so the page stays responsive, and every step shows progress and the time left.
@@ -81,6 +82,7 @@ Measured on an 8-core laptop CPU with **no GPU acceleration** (Chrome, December 
 | Opening a 625 MB video and reading its audio | 27 seconds |
 | Vocal remover, 11-second song | 2 s in Chrome (about 4.5× real time); about 1× real time in Firefox |
 | Background remover, 360 × 450 portrait | 2 s in Chrome, 12 s in Firefox |
+| Converter, 31 MB 1080p MP4 | MOV (copy) 1 s; MP4 at 720p 6 s; WebM at 720p 9 s (Chromium) |
 
 Phones default to the Tiny model (41 MB) to keep downloads small and speed reasonable.
 
@@ -122,6 +124,6 @@ Bug reports, fixes, translations and browser test results are welcome. Read [CON
 
 ## License
 
-The Unupload code is [MIT](LICENSE). It uses only permissively licensed code and models (MIT, Apache-2.0, BSD, MPL-2.0); the full list with each licence is on the [Licenses page](https://unupload.pages.dev/licenses). Whisper is MIT-licensed by OpenAI, Spleeter is MIT-licensed by Deezer, and MODNet is Apache-2.0.
+The Unupload code is [MIT](LICENSE). It uses only permissively licensed code and models (MIT, Apache-2.0, BSD, MPL-2.0, and LGPL for the MP3 and AAC encoders, loaded as separate files); the full list with each licence is on the [Licenses page](https://unupload.pages.dev/licenses). Whisper is MIT-licensed by OpenAI, Spleeter is MIT-licensed by Deezer, and MODNet is Apache-2.0.
 
 Competitor names are trademarks of their owners and are used only to compare features.

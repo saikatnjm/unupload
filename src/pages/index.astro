@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { TOOLS, UPCOMING } from '../data/tools';
+import { MAIN, UPCOMING } from '../data/tools';
 import { BRAND, SITE_ORIGIN } from '../config/site';
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: SITE_ORIGIN }];
 ---
@@ -22,8 +22,10 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BR
         <p><b></b></p>
         <p class="muted">What do you want to do with it?</p>
         <div class="acts">
+          <button class="btn" type="button" data-for="video" data-go="add-subtitles-to-video">Add subtitles</button>
           <button class="btn" type="button" data-go="transcribe-audio-to-text">Transcribe to text</button>
-          <button class="btn" type="button" data-go="remove-vocals-from-song">Remove vocals</button>
+          <button class="btn" type="button" data-for="audio" data-go="remove-vocals-from-song">Remove vocals</button>
+          <button class="btn ghost" type="button" data-go="convert-video-and-audio">Convert</button>
           <button class="link" type="button" data-back>Choose another file</button>
         </div>
       </div>
@@ -31,7 +33,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BR
     </div>
 
     <nav class="tools" aria-label="All tools">
-      {TOOLS.en.map((t) => <a href={`/${t.slug}`}><Icon name={t.icon} size={17} />{t.nav}</a>)}
+      {MAIN.map((t) => <a href={`/${t.slug}`}><Icon name={t.icon} size={17} />{t.nav}</a>)}
       {UPCOMING.map((u) => <span><Icon name={u.icon} size={17} />{u.name}<span class="tag">Soon</span></span>)}
     </nav>
   </div>
@@ -58,7 +60,7 @@ h1{max-width:40rem;margin-left:auto;margin-right:auto}
 .tools svg{color:var(--accent)}
 .tools>span{color:var(--muted);border-style:dashed}
 .tools>span svg{color:var(--muted)}
-@media (max-width:30rem){.tools{font-size:.84rem;gap:.4rem}.tools a,.tools>span{padding:.35rem .7rem}}
+@media (max-width:30rem){.tools{font-size:.84rem;gap:.4rem}.tools a,.tools>span{padding:.35rem .7rem}.acts{flex-direction:column;align-items:stretch}.acts .link{margin-top:.4rem}}
 .how{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));color:var(--muted)}
 .how b{color:var(--text)}
 </style>

@@ -1,9 +1,12 @@
 import type { Locale } from '../config/site';
 import type { IconName } from '../components/Icon.astro';
+import { CONVERT, type Target } from './convert';
 
 export interface Tool {
   slug: string;          // URL path, no slashes
-  key: 'transcribe' | 'subtitles' | 'vocals' | 'background';
+  key: 'transcribe' | 'subtitles' | 'vocals' | 'background' | 'convert';
+  listed?: false;        // format-pair pages: not in the header, footer or home pills
+  convert?: { to: Target | null; accept: string }; // converter pages (to: null = format menu)
   nav: string;           // short name for links
   short: string;         // header link label
   icon: IconName;
@@ -127,10 +130,11 @@ const en: Tool[] = [
     related: ['remove-vocals-from-song', 'add-subtitles-to-video'],
   },
 ];
-export const TOOLS: Record<Locale, Tool[]> = { en };
+export const TOOLS: Record<Locale, Tool[]> = { en: [...en, ...CONVERT] };
+/** Tools shown in the header, footer and home page. */
+export const MAIN = TOOLS.en.filter((t) => t.listed !== false);
 
 /** Shown on the home page as "soon"; no page yet. */
 export const UPCOMING: { name: string; icon: IconName }[] = [
-  { name: 'Convert video and audio', icon: 'convert' },
 ];
 export const toolBySlug = (lang: Locale, slug: string) => TOOLS[lang].find((t) => t.slug === slug);

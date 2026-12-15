@@ -1,11 +1,11 @@
 ---
 // Shared tool UI: file picker, model + language choice, progress, errors. Tool-specific output goes in the slot.
 import Icon from './Icon.astro';
-interface Props { accept: string; action: string; pick: string; whisper?: boolean } // whisper: show model + language menus
-const { accept, action, pick, whisper = true } = Astro.props;
+interface Props { accept: string; action: string; pick: string; whisper?: boolean; to?: string } // whisper: show model + language menus; to: converter target
+const { accept, action, pick, whisper = true, to } = Astro.props;
 const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['id', 'Indonesian'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['mr', 'Marathi'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
 ---
-<section class="tool" data-tool data-accept={accept}>
+<section class="tool" data-tool data-accept={accept} data-to={to}>
   <div class="drop" data-drop role="button" tabindex="0" aria-label={pick}>
     <span class="up"><Icon name="upload" size={26} /></span>
     <span class="btn big" data-pick>{pick}</span>
@@ -18,6 +18,7 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
     <div class="opts">
       {whisper && <label>Model <select data-model></select></label>}
       {whisper && <label>Language <select data-lang>{LANGS.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>}
+      <slot name="opts" />
       <button class="btn" type="button" data-start>{action}</button>
     </div>
     <div class="status" data-status hidden aria-live="polite">
@@ -30,7 +31,6 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
 </section>
 <style is:global>
 .tool{margin:2rem 0 0}
-.panel{border:1px solid var(--border);border-radius:16px;padding:.4rem 1.2rem 1rem}
 .file{display:flex;gap:.6rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 .file .ok{color:var(--accent)}
 .file .link{margin-left:auto;white-space:nowrap}
@@ -38,10 +38,8 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
 .opts label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--muted)}
 .opts .btn{margin-left:auto}
 @media (max-width:520px){.opts .btn{width:100%;margin:0}.opts label{flex:1}}
-.link{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline}
 .status{padding:1rem 0 .2rem}
 .bar{height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .status .row{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-top:.45rem}
-.err{color:var(--danger);margin:.8rem 0 0}
 </style>

@@ -6,6 +6,8 @@ import TranscribeScript from '../components/TranscribeScript.astro';
 import SubtitlesScript from '../components/SubtitlesScript.astro';
 import VocalsScript from '../components/VocalsScript.astro';
 import BackgroundScript from '../components/BackgroundScript.astro';
+import ConvertScript from '../components/ConvertScript.astro';
+import { TARGETS } from '../data/convert';
 import { TOOLS, toolBySlug, type Tool } from '../data/tools';
 import { COMPETITORS } from '../data/compare';
 import { SITE_ORIGIN, BRAND } from '../config/site';
@@ -26,8 +28,10 @@ const jsonld = [
     mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
 ];
-const related = tool.related.map((s) => toolBySlug('en', s)!).filter(Boolean);
-const isVideo = tool.key === 'subtitles', isSong = tool.key === 'vocals', isPhoto = tool.key === 'background';
+const hub = !!tool.convert && !tool.convert.to;
+// The converter hub links to every format page; other pages link to their related tools.
+const related = hub ? TOOLS.en.filter((t) => t.listed === false) : tool.related.map((s) => toolBySlug('en', s)!).filter(Boolean);
+const isVideo = tool.key === 'subtitles', isSong = tool.key === 'vocals', isPhoto = tool.key === 'background', cv = tool.convert;
 const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 ---
 <Base title={tool.title} description={tool.description} jsonld={jsonld}>
@@ -38,10 +42,11 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
   </section>
 
   <ToolShell
-    accept={isPhoto ? 'image/*' : isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.flac,.mkv,.mov'}
-    action={isPhoto ? 'Remove background' : isVideo ? 'Generate subtitles' : isSong ? 'Remove vocals' : 'Transcribe'}
-    pick={isPhoto ? 'Choose a photo' : isVideo ? 'Choose a video' : isSong ? 'Choose a song' : 'Choose audio or video'}
-    whisper={!isSong && !isPhoto}
+    accept={cv ? cv.accept : isPhoto ? 'image/*' : isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.flac,.mkv,.mov'}
+    action={cv ? 'Convert' : isPhoto ? 'Remove background' : isVideo ? 'Generate subtitles' : isSong ? 'Remove vocals' : 'Transcribe'}
+    pick={cv ? (cv.accept.startsWith('video') ? 'Choose a video' : 'Choose a file') : isPhoto ? 'Choose a photo' : isVideo ? 'Choose a video' : isSong ? 'Choose a song' : 'Choose audio or video'}
+    whisper={!isSong && !isPhoto && !cv}
+    to={cv?.to ?? undefined}
   >
     {tool.key === 'transcribe' && (
       <div class="out" data-out hidden>
@@ -86,6 +91,15 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
         </div>
       </div>
     )}
+    {cv && !cv.to && <label slot="opts">Format <select data-to>{TARGETS.map((t) => <option value={t.to}>{t.label}</option>)}</select></label>}
+    {cv && <label slot="opts" data-vq>Quality <select><option value="">Same as original</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label>}
+    {cv && <label slot="opts" data-aq>Quality <select><option value="192">192 kbps</option><option value="320">320 kbps</option><option value="128">128 kbps</option></select></label>}
+    {cv && (
+      <div class="out" data-out hidden>
+        <p class="muted small" data-meta></p>
+        <div class="dl"><button class="btn" type="button" data-dl>Download</button></div>
+      </div>
+    )}
   </ToolShell>
   </div>
 
@@ -107,7 +121,7 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
   {tool.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
 
   {related.length > 0 && <>
-    <h2>Related tools</h2>
+    <h2>{hub ? 'Popular conversions' : 'Related tools'}</h2>
     <ul class="rel">{related.map((r) => <li><a href={`/${r.slug}`}><Icon name={r.icon} size={17} />{r.nav}</a></li>)}</ul>
   </>}
 
@@ -121,6 +135,7 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 {tool.key === 'subtitles' && <SubtitlesScript />}
 {tool.key === 'vocals' && <VocalsScript />}
 {tool.key === 'background' && <BackgroundScript />}
+{tool.key === 'convert' && <ConvertScript />}
 
 <style is:global>
 .howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem;align-items:center}

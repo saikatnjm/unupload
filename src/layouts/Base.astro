@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE_ORIGIN, BRAND, CF_BEACON_TOKEN, GSC_VERIFICATION } from '../config/site';
-import { TOOLS } from '../data/tools';
+import { MAIN } from '../data/tools';
 interface Props { title: string; description: string; jsonld?: object[]; lang?: string }
 const { title, description, jsonld = [], lang = 'en' } = Astro.props;
 // Pages are built as /page.html but served at /page; the canonical URL has no extension.
@@ -33,13 +33,13 @@ const canonical = new URL(path, SITE_ORIGIN).href;
 <header class="top"><div class="wrap">
   <a class="logo" href="/">un<span>upload</span></a>
   <nav aria-label="Tools">
-    {TOOLS.en.map((t) => <a href={`/${t.slug}`} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.short}</a>)}
+    {MAIN.map((t) => <a href={`/${t.slug}`} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.short}</a>)}
     <a class="cmp" href="/compare" aria-current={path.startsWith('/compare') ? 'page' : undefined}>Compare</a>
   </nav>
 </div></header>
 <main><div class="wrap"><slot /></div></main>
 <footer class="bot"><div class="wrap">
-  {TOOLS.en.map((t) => <a href={`/${t.slug}`}>{t.nav}</a>)}
+  {MAIN.map((t) => <a href={`/${t.slug}`}>{t.nav}</a>)}
   <br /><a href="/compare">Compare</a><a href="/licenses">Licenses</a><a href="/privacy">Privacy</a>
   <p class="muted" style="margin:.75rem 0 0">{BRAND.tagline}</p>
 </div></footer>
