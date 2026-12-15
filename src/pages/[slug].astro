@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ToolShell from '../components/ToolShell.astro';
+import Icon from '../components/Icon.astro';
 import TranscribeScript from '../components/TranscribeScript.astro';
 import SubtitlesScript from '../components/SubtitlesScript.astro';
 import { TOOLS, toolBySlug, type Tool } from '../data/tools';
@@ -28,13 +29,17 @@ const isVideo = tool.key === 'subtitles';
 const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 ---
 <Base title={tool.title} description={tool.description} jsonld={jsonld}>
-  <h1>{tool.h1}</h1>
-  <p class="muted lead">{tool.lead}</p>
+  <section class="center">
+    <h1>{tool.h1}</h1>
+    <p class="lead">{tool.lead}</p>
+  </section>
 
   <ToolShell
     accept={isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.mkv,.mov'}
     formats={isVideo ? 'MP4, MOV, WebM' : 'MP3, WAV, M4A, MP4, MOV'}
     action={isVideo ? 'Generate subtitles' : 'Transcribe'}
+    pick={isVideo ? 'Choose a video' : 'Choose audio or video'}
+    perks={tool.perks}
   >
     {tool.key === 'transcribe' && (
       <div class="out" data-out hidden>
@@ -63,15 +68,26 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
     )}
   </ToolShell>
 
-  <h2>How to {tool.h1.toLowerCase()}</h2>
-  <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
+  <section class="band how">
+    <h2>How to {tool.h1.toLowerCase()}</h2>
+    <div class="howgrid">
+      <ol class="steps">{tool.steps.map((s) => <li><span>{s}</span></li>)}</ol>
+      <figure class="sample" aria-label="Example result">
+        <figcaption><span>{tool.sample.file}</span><span class="tag">Example</span></figcaption>
+        {isVideo
+          ? <div class="frame"><span>{tool.sample.lines[0][1]}</span></div>
+          : null}
+        <ol>{tool.sample.lines.map(([t, l]) => <li><span class="ts">{t}</span>{l}</li>)}</ol>
+      </figure>
+    </div>
+  </section>
 
   <h2>Questions</h2>
   {tool.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
 
   {related.length > 0 && <>
     <h2>Related tools</h2>
-    <ul class="rel">{related.map((r) => <li><a href={`/${r.slug}`}>{r.nav}</a></li>)}</ul>
+    <ul class="rel">{related.map((r) => <li><a href={`/${r.slug}`}><Icon name={r.icon} size={17} />{r.nav}</a></li>)}</ul>
   </>}
 
   {rivals.length > 0 && <>
@@ -84,7 +100,14 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 {tool.key === 'subtitles' && <SubtitlesScript />}
 
 <style is:global>
-.lead{margin:0;max-width:38rem}
+.howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem;align-items:center}
+.howgrid .steps{color:var(--muted)}
+.sample{margin:0;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;font-size:.9rem}
+.sample figcaption{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:.5rem}
+.sample ol{list-style:none;padding:0;margin:0;line-height:1.7}
+.sample .ts{color:var(--accent);font-variant-numeric:tabular-nums;display:inline-block;min-width:3rem}
+.sample .frame{aspect-ratio:16/7;border-radius:10px;background:linear-gradient(160deg,#3a2a20,#1d1d22);display:flex;align-items:flex-end;justify-content:center;padding:.6rem;margin-bottom:.6rem}
+.sample .frame span{background:#000c;color:#fff;font-size:.85rem;padding:.15rem .5rem;border-radius:4px}
 .out{padding:.5rem 0}
 .out textarea{width:100%;font:inherit;line-height:1.5;resize:vertical}
 .out video{width:100%;max-height:60vh;background:#000;border-radius:var(--radius);margin-bottom:.75rem}

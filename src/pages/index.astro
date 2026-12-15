@@ -1,24 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
-import { TOOLS } from '../data/tools';
+import Icon from '../components/Icon.astro';
+import { TOOLS, UPCOMING } from '../data/tools';
 import { BRAND, SITE_ORIGIN } from '../config/site';
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: SITE_ORIGIN }];
 ---
 <Base title="Unupload: Free AI Media Tools That Never Upload Your Files" description={`${BRAND.tagline} Free, no signup, no watermark, no limits.`} jsonld={jsonld}>
-  <h1>{BRAND.tagline}</h1>
-  <p class="muted" style="margin:0">Free, no signup, no watermark, no limits. The AI runs on your device, so your files stay private.</p>
-  <h2 id="tools">Tools</h2>
-  <ul class="tools">
-    {TOOLS.en.map((t) => <li><a href={`/${t.slug}`}><b>{t.nav}</b><span class="muted">{t.lead.split('. ')[0]}.</span></a></li>)}
-    <li class="soon muted">Coming next: vocal remover, background remover, video and audio converter</li>
+  <section class="hero center">
+    <h1>AI video, audio and image tools that <span class="hl">never upload</span> your files</h1>
+    <p class="lead">Free, no signup, no watermark, no limits. The AI runs in your browser, so your files stay on your device.</p>
+    <ul class="chips">
+      <li><Icon name="cloud-off" size={16} />No upload</li>
+      <li><Icon name="user-off" size={16} />No signup</li>
+      <li><Icon name="drop-off" size={16} />No watermark</li>
+      <li><Icon name="infinity" size={16} />No limits</li>
+    </ul>
+  </section>
+
+  <h2 id="tools" class="sr-only">Tools</h2>
+  <ul class="cards tools">
+    {TOOLS.en.map((t) => (
+      <li><a class="card" href={`/${t.slug}`}>
+        <span class="ic"><Icon name={t.icon} size={22} /></span>
+        <b>{t.nav}</b>{t.card}
+      </a></li>
+    ))}
+    {UPCOMING.map((u) => (
+      <li><div class="card soon">
+        <span class="ic"><Icon name={u.icon} size={22} /></span>
+        <b>{u.name}<span class="tag">Soon</span></b>{u.card}
+      </div></li>
+    ))}
   </ul>
-  <h2>Why no upload?</h2>
-  <p class="muted">Most online tools send your file to their servers, then limit what you get for free. Unupload downloads the AI model to your browser once and does the work on your own device. Nothing to upload means nothing to cap, queue or watermark.</p>
+
+  <section class="band">
+    <h2>Why nothing gets uploaded</h2>
+    <ol class="steps how">
+      <li><span><b>Pick a file.</b> It stays on your phone or computer.</span></li>
+      <li><span><b>The AI comes to you.</b> The model downloads to your browser once and runs on your device.</span></li>
+      <li><span><b>Download the result.</b> Nothing to upload means nothing to cap, queue or watermark.</span></li>
+    </ol>
+  </section>
 </Base>
 <style>
-.tools{list-style:none;padding:0;margin:0}
-.tools a{display:flex;flex-direction:column;padding:.9rem 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)}
-.tools a:hover b{color:var(--accent)}
-.tools b{font-weight:600}
-.soon{padding:.9rem 0;font-size:.9rem}
+.hero{padding:1rem 0 2.25rem}
+.hero h1{max-width:40rem;margin-left:auto;margin-right:auto}
+.how{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));color:var(--muted)}
+.how b{color:var(--text)}
 </style>

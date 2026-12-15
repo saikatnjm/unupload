@@ -24,10 +24,11 @@ export function toolShell(onRun: (r: Run) => Promise<void>, onCancel: () => void
 
   const def: WhisperSize = isPhone() ? 'tiny' : 'base';
   const fill = async () => {
+    const keep = (model.value || def) as WhisperSize; // keep the person's choice when refreshing "ready" labels
     model.innerHTML = '';
     for (const [k, m] of Object.entries(WHISPER) as [WhisperSize, (typeof WHISPER)[WhisperSize]][]) {
       const cached = await isCached(k);
-      model.add(new Option(`${m.label} · ${cached ? 'ready' : m.mb + ' MB download'} · ${m.note}`, k, false, k === def));
+      model.add(new Option(`${m.label} · ${cached ? 'ready' : m.mb + ' MB download'} · ${m.note}`, k, false, k === keep));
     }
   };
   fill();

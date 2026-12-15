@@ -32,7 +32,10 @@ const canonical = new URL(path, SITE_ORIGIN).href;
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/">un<span>upload</span></a>
-  <nav><a href="/#tools">Tools</a></nav>
+  <nav aria-label="Tools">
+    {TOOLS.en.map((t) => <a href={`/${t.slug}`} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.short}</a>)}
+    <a href="/compare" aria-current={path.startsWith('/compare') ? 'page' : undefined}>Compare</a>
+  </nav>
 </div></header>
 <main><div class="wrap"><slot /></div></main>
 <footer class="bot"><div class="wrap">
@@ -41,6 +44,6 @@ const canonical = new URL(path, SITE_ORIGIN).href;
   <p class="muted" style="margin:.75rem 0 0">{BRAND.tagline}</p>
 </div></footer>
 <script is:inline>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))</script>
-{CF_BEACON_TOKEN && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>}
+{import.meta.env.PROD && CF_BEACON_TOKEN && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>}
 </body>
 </html>
