@@ -14,7 +14,7 @@ const { c, sources = false } = Astro.props;
         <td class="us" data-l="Unupload">{r.us}</td>
       </tr>
     ))}
-    <tr><th scope="row">Price</th><td data-l={c.name}>Free plan, paid plans to lift limits</td><td class="us" data-l="Unupload">Free</td></tr>
+    <tr><th scope="row">Price</th><td data-l={c.name}>{c.price ?? 'Free plan, paid plans to lift limits'}</td><td class="us" data-l="Unupload">Free</td></tr>
   </tbody>
 </table>
 </div>

@@ -13,6 +13,7 @@ export const BENCH = {
   big: 'A 625 MB video opened and its audio read in 27 seconds',
   copy: 'A 31 MB 1080p MP4 changed to MOV in 1 second (copied, no quality loss)',
   encode: 'The same video re-encoded to a 720p MP4 in 6 seconds, or a 720p WebM in 9 seconds',
+  vocals: 'An 11-second song split into vocals and music in 2 seconds (about 4.5× real time); Firefox is slower, about real time',
 };
 
 export interface Row { feature: string; them: string; us: string; src?: string }
@@ -28,6 +29,8 @@ export interface Competitor {
   theyWin: string[];        // honest: where they are the better choice
   weWin: string[];
   checked?: string;         // date its facts were read, when not CHECKED
+  about?: string;           // what kind of service it is, when not "a cloud service with a free plan and paid upgrades"
+  price?: string;           // its Price cell, when not "Free plan, paid plans to lift limits"
 }
 
 const SUB_US = {
@@ -37,6 +40,13 @@ const SUB_US = {
   signup: 'No account',
   upload: 'Never uploaded: runs in your browser',
   files: 'SRT and VTT, free',
+};
+
+const VOX_US = {
+  upload: 'Never uploaded: runs in your browser',
+  minutes: 'No minute caps; long songs just take longer',
+  dl: 'Both tracks, as WAV, free',
+  files: 'Audio, and the soundtrack of video files',
 };
 
 const CV_US = {
@@ -49,6 +59,61 @@ const CV_US = {
 };
 
 export const COMPETITORS: Competitor[] = [
+  {
+    slug: 'lalal-ai',
+    name: 'LALAL.AI',
+    site: 'lalal.ai',
+    checked: '15 December 2026',
+    task: 'vocal removal',
+    tool: 'remove-vocals-from-song',
+    hook: 'LALAL.AI’s free plan lets you preview results but not download them, with 10 minutes of processing and a 200 MB file limit.',
+    limits: 'Previews only, no downloads · 10 minutes · 200 MB',
+    price: 'Free previews; paid from $7.50 a month, billed yearly',
+    rows: [
+      { feature: 'Download the results', them: 'Not on the free plan: previews only', us: VOX_US.dl, src: 'https://www.lalal.ai/pricing/' },
+      { feature: 'Free processing', them: '10 minutes', us: VOX_US.minutes, src: 'https://www.lalal.ai/pricing/' },
+      { feature: 'File size', them: '200 MB upload limit', us: 'No set limit', src: 'https://www.lalal.ai/pricing/' },
+      { feature: 'What it can split out', them: 'Vocals, drums, bass, guitars, piano, synth, strings, wind and more', us: 'Vocals and music (2 stems)', src: 'https://www.lalal.ai/pricing/' },
+      { feature: 'Where your song goes', them: 'Uploaded to their servers', us: VOX_US.upload, src: 'https://www.lalal.ai/pricing/' },
+    ],
+    theyWin: [
+      'Many more stems: drums, bass, guitars, piano, synth, strings and wind, not just vocals and music.',
+      'Their own newer separation models, so cleaner results on hard mixes, plus a VST plugin and API on Pro.',
+      'Their servers do the work, so a slow phone isn’t a bottleneck.',
+    ],
+    weWin: [
+      'You can download both tracks for free; LALAL.AI’s free plan only previews them.',
+      'No minute allowance and no file size cap.',
+      'Your song never leaves your device, which matters for unreleased music.',
+    ],
+  },
+  {
+    slug: 'vocalremover-org',
+    name: 'vocalremover.org',
+    site: 'vocalremover.org',
+    checked: '15 December 2026',
+    task: 'vocal removal',
+    tool: 'remove-vocals-from-song',
+    about: 'a free online service, supported by donations',
+    hook: 'vocalremover.org is free and fast, but your song is processed by its online service, and its privacy policy doesn’t say how long songs are kept.',
+    limits: 'Free · processed online · audio files only',
+    price: 'Free; donations welcome on Patreon',
+    rows: [
+      { feature: 'Speed', them: 'About 10 seconds, per their page', us: 'About 4.5× real time in Chrome; slower in Firefox', src: 'https://vocalremover.org/' },
+      { feature: 'Files it takes', them: 'Audio files (WAV, MP3, AAC, OGG, WMA, FLAC, ALAC, AIFF)', us: VOX_US.files, src: 'https://vocalremover.org/' },
+      { feature: 'Where your song goes', them: 'Processed by their online service; their privacy policy doesn’t say how long songs are kept', us: VOX_US.upload, src: 'https://vocalremover.org/privacy-policy' },
+    ],
+    theyWin: [
+      'Fast on any device, because their servers do the work.',
+      'More music tools on one site: a stem splitter, pitch changer, key and BPM finder, cutter, joiner and karaoke.',
+      'Genuinely free too, so if privacy isn’t a concern it’s a fine choice.',
+    ],
+    weWin: [
+      'Your song never leaves your device, which matters for unreleased or client music.',
+      'Takes video files too, and removes the vocals from their soundtrack.',
+      'Open source, so you can check exactly what happens to your file.',
+    ],
+  },
   {
     slug: 'freeconvert',
     checked: '15 December 2026',
