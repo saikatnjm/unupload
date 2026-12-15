@@ -3,7 +3,7 @@ import type { IconName } from '../components/Icon.astro';
 
 export interface Tool {
   slug: string;          // URL path, no slashes
-  key: 'transcribe' | 'subtitles' | 'vocals';
+  key: 'transcribe' | 'subtitles' | 'vocals' | 'background';
   nav: string;           // short name for links
   short: string;         // header link label
   icon: IconName;
@@ -99,15 +99,38 @@ const en: Tool[] = [
       { q: 'What do I get?', a: 'Two WAV files at CD quality (44.1 kHz, 16-bit stereo): the music without vocals, and the vocals on their own.' },
       { q: 'Can I use it on any song?', a: 'Use it on songs you have the rights to, such as your own recordings, royalty-free music or for private practice. Sharing separated tracks of someone else’s song may need the rights holder’s permission.' },
     ],
-    related: ['transcribe-audio-to-text', 'add-subtitles-to-video'],
+    related: ['transcribe-audio-to-text', 'remove-background-from-photo'],
+  },
+  {
+    slug: 'remove-background-from-photo',
+    key: 'background',
+    nav: 'Remove background',
+    short: 'Background',
+    icon: 'photo-off',
+    sample: { file: 'portrait.jpg', lines: [['PNG', 'portrait (no background).png · transparent'], ['JPG', 'portrait (white background).jpg']] },
+    title: 'Remove Background From Photos of People Free, No Upload | Unupload',
+    description:
+      'Free AI background remover for portraits and photos of people. Runs in your browser: full-size transparent PNG, no upload, no signup, no watermark.',
+    h1: 'Remove background from a photo',
+    lead: 'Free. No upload. Works best on people.',
+    steps: [
+      'Choose a photo of a person (JPG, PNG or WebP).',
+      'The background is removed right away, on your device.',
+      'Download a transparent PNG, or a JPG on white.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      { q: 'Which photos work best?', a: 'Photos of people: portraits, selfies, profile and ID-style pictures, and people in a scene. Products, pets and objects are not handled well yet.' },
+      { q: 'Why only people?', a: 'We only use AI models whose licence clearly allows free use by anyone. This tool uses MODNet, an open-source model made for portraits. The best general-purpose models were trained on data that does not allow that yet.' },
+      { q: 'Is the result full size?', a: 'Yes. The PNG has the same resolution as your photo, with no watermark and no limits on size or number of photos.' },
+    ],
+    related: ['remove-vocals-from-song', 'add-subtitles-to-video'],
   },
 ];
-
 export const TOOLS: Record<Locale, Tool[]> = { en };
 
 /** Shown on the home page as "soon"; no page yet. */
 export const UPCOMING: { name: string; icon: IconName }[] = [
-  { name: 'Remove background', icon: 'photo-off' },
   { name: 'Convert video and audio', icon: 'convert' },
 ];
 export const toolBySlug = (lang: Locale, slug: string) => TOOLS[lang].find((t) => t.slug === slug);

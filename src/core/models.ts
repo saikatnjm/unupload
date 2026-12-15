@@ -33,3 +33,6 @@ export const SPLEETER = {
   mb: 39,
 };
 export const spleeterUrl = (f: string) => `${MODEL_HOST}${SPLEETER.repo}/resolve/${SPLEETER.rev}/${f}`;
+
+// Background remover: MODNet portrait matting (code and models Apache-2.0 per its authors), 8-bit ONNX.
+export const MODNET = { id: 'Xenova/modnet', rev: 'fa2fa546052fba4c08921230a26cc69a333fca12', mb: 7 };

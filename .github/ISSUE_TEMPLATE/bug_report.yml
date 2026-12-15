@@ -6,7 +6,7 @@ body:
     id: tool
     attributes:
       label: Which tool?
-      options: ["Transcribe audio to text", "Add subtitles to video", "Home or other page", "Something else"]
+      options: ["Transcribe audio to text", "Add subtitles to video", "Vocal remover", "Background remover", "Home or other page", "Something else"]
     validations:
       required: true
   - type: textarea

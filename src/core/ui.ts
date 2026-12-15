@@ -4,6 +4,7 @@ import { Eta, fmtDuration, fmtMB } from './eta';
 import { friendlyError } from './errors';
 import { isPhone } from './device';
 import { WHISPER, isCached, type WhisperSize } from './models';
+import { take } from './handoff';
 
 export interface Run {
   file: File;
@@ -44,6 +45,7 @@ export function toolShell(onRun: (r: Run) => Promise<void>, onCancel: () => void
     onFile?.(f);
   };
   dropzone(drop, root.dataset.accept!, setFile);
+  take().then((f) => f && setFile(f)); // a file picked on the home page
   $('change').addEventListener('click', () => { if (!busy) drop.querySelector('input')!.click(); });
 
   const run: Omit<Run, 'file' | 'size' | 'language'> = {

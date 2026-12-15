@@ -6,31 +6,35 @@ import { BRAND, SITE_ORIGIN } from '../config/site';
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND.name, url: SITE_ORIGIN }];
 ---
 <Base title="Unupload: Free AI Media Tools That Never Upload Your Files" description={`${BRAND.tagline} Free, no signup, no watermark, no limits.`} jsonld={jsonld}>
-  <section class="hero center">
-    <h1>AI media tools that <span class="hl">never upload</span> your files</h1>
-    <ul class="chips">
-      <li><Icon name="cloud-off" size={16} />No upload</li>
-      <li><Icon name="user-off" size={16} />No signup</li>
-      <li><Icon name="drop-off" size={16} />No watermark</li>
-      <li><Icon name="infinity" size={16} />No limits</li>
-    </ul>
-  </section>
+  <div class="first">
+    <section class="center">
+      <h1>AI media tools that <span class="hl">never upload</span> your files</h1>
+      <p class="lead">Free. No upload, no signup, no limits.</p>
+    </section>
 
-  <h2 id="tools" class="sr-only">Tools</h2>
-  <ul class="cards tools">
-    {TOOLS.en.map((t) => (
-      <li><a class="card" href={`/${t.slug}`}>
-        <span class="ic"><Icon name={t.icon} size={22} /></span>
-        <b>{t.nav}</b>
-      </a></li>
-    ))}
-    {UPCOMING.map((u) => (
-      <li><div class="card soon">
-        <span class="ic"><Icon name={u.icon} size={22} /></span>
-        <b>{u.name}<span class="tag">Soon</span></b>
-      </div></li>
-    ))}
-  </ul>
+    <div class="pick">
+      <div class="drop" data-drop role="button" tabindex="0" aria-label="Choose a file">
+        <span class="up"><Icon name="upload" size={26} /></span>
+        <span class="btn big" data-pick>Choose a file</span>
+        <span class="fmt">or drop a photo, song or video here</span>
+      </div>
+      <div class="panel choose" data-choose hidden>
+        <p><b></b></p>
+        <p class="muted">What do you want to do with it?</p>
+        <div class="acts">
+          <button class="btn" type="button" data-go="transcribe-audio-to-text">Transcribe to text</button>
+          <button class="btn" type="button" data-go="remove-vocals-from-song">Remove vocals</button>
+          <button class="link" type="button" data-back>Choose another file</button>
+        </div>
+      </div>
+      <p class="err" data-err hidden role="alert"></p>
+    </div>
+
+    <nav class="tools" aria-label="All tools">
+      {TOOLS.en.map((t) => <a href={`/${t.slug}`}><Icon name={t.icon} size={17} />{t.nav}</a>)}
+      {UPCOMING.map((u) => <span><Icon name={u.icon} size={17} />{u.name}<span class="tag">Soon</span></span>)}
+    </nav>
+  </div>
 
   <section class="band">
     <h2>Why nothing gets uploaded</h2>
@@ -41,9 +45,20 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: BR
     </ol>
   </section>
 </Base>
+<script>import '../tools/home';</script>
 <style>
-.hero{padding:1rem 0 2.25rem}
-.hero h1{max-width:40rem;margin-left:auto;margin-right:auto}
+h1{max-width:40rem;margin-left:auto;margin-right:auto}
+.pick{margin-top:1.75rem}
+.choose{text-align:center;padding:1.4rem 1.2rem}
+.choose p{margin:.2rem 0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6rem;margin-top:1rem}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.4rem;font-size:.92rem}
+.tools a,.tools>span{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .85rem;border:1px solid var(--border);border-radius:99px;color:var(--text);text-decoration:none}
+.tools a:hover{border-color:var(--accent)}
+.tools svg{color:var(--accent)}
+.tools>span{color:var(--muted);border-style:dashed}
+.tools>span svg{color:var(--muted)}
+@media (max-width:30rem){.tools{font-size:.84rem;gap:.4rem}.tools a,.tools>span{padding:.35rem .7rem}}
 .how{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));color:var(--muted)}
 .how b{color:var(--text)}
 </style>
