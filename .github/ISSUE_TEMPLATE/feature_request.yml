@@ -1,0 +1,21 @@
+name: Tool or feature idea
+description: Suggest a new tool or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to do?
+      description: The task in your own words, e.g. "remove the background from a product photo".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What do you use today, and what limits you?
+      description: e.g. a watermark, a minute cap, a sign-up wall, uploading private files.
+  - type: input
+    id: model
+    attributes:
+      label: Open model or library that could do it (optional)
+      description: Its licence must allow commercial use (MIT, Apache-2.0, BSD, MPL-2.0).

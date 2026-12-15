@@ -1,0 +1,42 @@
+name: Bug report
+description: A tool doesn't work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      options: ["Transcribe audio to text", "Add subtitles to video", "Home or other page", "Something else"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Include any message the page showed.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome 131 on a Redmi Note 12, Firefox 133 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File type, size and length
+      description: Please don't attach private files.
+      placeholder: e.g. MP4, 350 MB, 42 minutes
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model
+      options: ["Tiny", "Base", "Small", "Didn't get that far"]
+  - type: textarea
+    id: console
+    attributes:
+      label: Errors from the browser console (optional)
+      description: Press F12, open Console, and paste any red lines.
+      render: text

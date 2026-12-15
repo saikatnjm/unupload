@@ -2,6 +2,14 @@
   "name": "unupload",
   "type": "module",
   "version": "0.1.0",
+  "description": "AI video, audio and image tools that never upload your files.",
+  "license": "MIT",
+  "homepage": "https://unupload.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saikatnjm/unupload.git"
+  },
+  "bugs": "https://github.com/saikatnjm/unupload/issues",
   "private": true,
   "scripts": {
     "dev": "astro dev",
@@ -13,5 +21,8 @@
     "@huggingface/transformers": "^4.3.2",
     "astro": "^7.5.1",
     "mediabunny": "^1.66.7"
+  },
+  "engines": {
+    "node": ">=22.23"
   }
 }
