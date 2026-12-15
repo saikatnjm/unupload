@@ -12,7 +12,13 @@ export function getStaticPaths() {
 const { c } = Astro.props as { c: Competitor };
 const tool = toolBySlug('en', c.tool)!;
 const Task = c.task.replace(/\b\w/g, (m) => m.toUpperCase());
-const faq = [
+const isConvert = c.task.includes('conversion');
+const faq = isConvert ? [
+  { q: `Is Unupload really free?`, a: `Yes. There is no paid plan: no daily allowance, no per-file cap and no account. The conversion runs on your own device, so it costs us almost nothing to offer.` },
+  { q: `Is my file uploaded?`, a: `No. The converter runs in your browser and writes the result to your own device. You can check: open your browser’s developer tools, go to the Network tab, and convert a file. It never appears in any request.` },
+  { q: `Which formats does it support?`, a: `MP4, MOV, MKV, WebM, MP3, WAV, FLAC, OGG, M4A and MPEG-TS in, and MP4, MOV, MKV, WebM, MP3, WAV, FLAC and OGG out. ${c.name} supports many more, including AVI and documents.` },
+  { q: `How fast is it?`, a: `When the video and audio already fit the new format it’s instant: ${BENCH.copy}. Otherwise it re-encodes on your device: ${BENCH.encode} on ${BENCH.device}.` },
+] : [
   { q: `Is Unupload really free?`, a: `Yes. There is no paid plan, so there is nothing to upsell: no watermark, no minute allowance and no account. The AI runs on your own device, which is why it costs us almost nothing to offer.` },
   { q: `Is my file uploaded?`, a: `No. The speech model downloads to your browser once and runs there. You can check: open your browser’s developer tools, go to the Network tab, and run a file. It never appears in any request.` },
   { q: `Is it as accurate as ${c.name}?`, a: `Unupload uses OpenAI’s open-source Whisper speech model. Pick the Small model for the best accuracy, or Tiny for speed on phones. Clear audio matters more than the tool.` },
@@ -21,12 +27,12 @@ const faq = [
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
 ---
 <Base
-  title={`Free ${c.name} Alternative for ${Task}: ${c.task === 'transcription' ? 'No Limits' : 'No Watermark'}, No Signup | Unupload`}
-  description={`${c.hook} Unupload does ${c.task} free in your browser: no watermark, no limits, no upload.`}
+  title={`Free ${c.name} Alternative for ${Task}: ${c.task === 'auto subtitles' ? 'No Watermark' : 'No Limits'}, No Signup | Unupload`}
+  description={`${c.hook} Unupload does ${c.task} free in your browser: ${isConvert ? 'no daily caps, no account' : 'no watermark, no limits'}, no upload.`}
   jsonld={jsonld}
 >
   <h1>A free {c.name} alternative for {c.task}</h1>
-  <p class="muted lead">{c.hook} Unupload does it free in your browser, with no watermark, no limits and nothing uploaded.</p>
+  <p class="muted lead">{c.hook} Unupload does it free in your browser, with {isConvert ? 'no daily caps, no account' : 'no watermark, no limits'} and nothing uploaded.</p>
   <p><a class="btn" href={`/${tool.slug}`}>{tool.h1} free</a></p>
 
   <h2>What you get for free</h2>

@@ -1,14 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { COMPETITORS, CHECKED } from '../../data/compare';
+import { COMPETITORS } from '../../data/compare';
 const groups = [
   { task: 'auto subtitles', title: 'Auto subtitles', us: 'Unupload: no watermark, full resolution, no minute caps' },
   { task: 'transcription', title: 'Transcription', us: 'Unupload: unlimited, no account, nothing uploaded' },
+  { task: 'video and audio conversion', title: 'Video and audio conversion', us: 'Unupload: no daily caps, instant when it can copy, nothing uploaded' },
 ];
 ---
-<Base title="Unupload Compared: Free Subtitles and Transcription Tools | Unupload" description={`How Unupload’s free in-browser tools compare with popular subtitle and transcription services. Checked ${CHECKED}.`}>
+<Base title="Unupload Compared: Free Subtitles, Transcription and Converter Tools | Unupload" description={`How Unupload’s free in-browser tools compare with popular subtitle, transcription and file converter services. Checked December 2026.`}>
   <h1>How Unupload compares</h1>
-  <p class="muted lead">What popular cloud tools give you for free, next to Unupload. Sourced from their own pricing pages, checked {CHECKED}.</p>
+  <p class="muted lead">What popular cloud tools give you for free, next to Unupload. Sourced from their own pricing pages, checked December 2026.</p>
   {groups.map((g) => (
     <section>
       <h2>{g.title}</h2>

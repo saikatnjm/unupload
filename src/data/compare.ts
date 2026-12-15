@@ -1,7 +1,8 @@
 // Comparison pages. Every competitor fact is quoted from the vendor's own page, with its URL and the date read.
 // Every Unupload number comes from our own benchmark (see BENCH). Re-check both before changing a claim.
 
-export const CHECKED = '14 December 2026';
+export const CHECKED = '14 December 2026'; // default; a competitor's own `checked` wins
+export const checkedOn = (c: Competitor) => c.checked ?? CHECKED;
 
 /** Our measured results (Chrome, 8-core laptop CPU, no GPU). Keep honest: these are the slow path. */
 export const BENCH = {
@@ -10,6 +11,8 @@ export const BENCH = {
   subtitles: 'A 55-minute video subtitled at about 2.8× real time (Base model)',
   burn: 'Subtitles burned into a 55-minute video in 3 minutes, at the original resolution',
   big: 'A 625 MB video opened and its audio read in 27 seconds',
+  copy: 'A 31 MB 1080p MP4 changed to MOV in 1 second (copied, no quality loss)',
+  encode: 'The same video re-encoded to a 720p MP4 in 6 seconds, or a 720p WebM in 9 seconds',
 };
 
 export interface Row { feature: string; them: string; us: string; src?: string }
@@ -24,6 +27,7 @@ export interface Competitor {
   rows: Row[];
   theyWin: string[];        // honest: where they are the better choice
   weWin: string[];
+  checked?: string;         // date its facts were read, when not CHECKED
 }
 
 const SUB_US = {
@@ -35,7 +39,70 @@ const SUB_US = {
   files: 'SRT and VTT, free',
 };
 
+const CV_US = {
+  daily: 'No daily limit',
+  size: 'No set limit; the result needs free space on your device',
+  time: 'No time limit; long videos just take longer',
+  queue: 'No queue: it runs on your device',
+  upload: 'Never uploaded: runs in your browser',
+  signup: 'No account',
+};
+
 export const COMPETITORS: Competitor[] = [
+  {
+    slug: 'freeconvert',
+    checked: '15 December 2026',
+    name: 'FreeConvert',
+    site: 'freeconvert.com',
+    task: 'video and audio conversion',
+    tool: 'convert-video-and-audio',
+    hook: 'FreeConvert’s free use is capped at 20 conversion minutes a day, 5 minutes per file and 1 GB per file.',
+    limits: '20 minutes a day · 5 minutes per file · 1 GB',
+    rows: [
+      { feature: 'Free daily allowance', them: '20 conversion minutes a day', us: CV_US.daily, src: 'https://www.freeconvert.com/pricing' },
+      { feature: 'Per file', them: 'Up to 5 conversion minutes', us: CV_US.time, src: 'https://www.freeconvert.com/pricing' },
+      { feature: 'Free file size', them: '1 GB', us: CV_US.size, src: 'https://www.freeconvert.com/video-converter' },
+      { feature: 'Account', them: 'Not needed on the website', us: CV_US.signup, src: 'https://www.freeconvert.com/pricing' },
+      { feature: 'Where your file goes', them: 'Uploaded to their servers, deleted after 8 hours', us: CV_US.upload, src: 'https://www.freeconvert.com/video-converter' },
+    ],
+    theyWin: [
+      'Far more formats: over 60 video formats, plus images, documents and PDFs.',
+      'Fine control: bitrate, codec and many other settings, plus trimming, cropping and compression tools.',
+      'Their servers do the work, so an old phone isn’t a bottleneck, and files can come from Dropbox, Google Drive or OneDrive.',
+    ],
+    weWin: [
+      'No daily allowance, no per-file time cap and no account.',
+      'Changing the container (MOV, MKV or WebM to MP4 when the codecs fit) is instant and lossless, with no upload or download wait.',
+      'Your video never leaves your device, which matters for private or client footage.',
+    ],
+  },
+  {
+    slug: 'cloudconvert',
+    checked: '15 December 2026',
+    name: 'CloudConvert',
+    site: 'cloudconvert.com',
+    task: 'video and audio conversion',
+    tool: 'convert-video-and-audio',
+    hook: 'CloudConvert’s free plan gives 10 conversions a day, files up to 1 GB and 5 minutes of processing each, at low priority.',
+    limits: '10 conversions a day · 1 GB · 5 minutes each',
+    rows: [
+      { feature: 'Free daily allowance', them: '10 conversions a day', us: CV_US.daily, src: 'https://cloudconvert.com/pricing' },
+      { feature: 'Processing time per file', them: 'Up to 5 minutes', us: CV_US.time, src: 'https://cloudconvert.com/pricing' },
+      { feature: 'Free file size', them: '1 GB', us: CV_US.size, src: 'https://cloudconvert.com/pricing' },
+      { feature: 'Priority', them: 'Low on the free plan', us: CV_US.queue, src: 'https://cloudconvert.com/pricing' },
+      { feature: 'Where your file goes', them: 'Uploaded, kept only for processing, then deleted', us: CV_US.upload, src: 'https://cloudconvert.com/security' },
+    ],
+    theyWin: [
+      'Many more formats, across video, audio, images and documents, with detailed encoder settings.',
+      'A full API on every plan, including free, for automating conversions.',
+      'ISO 27001 certified, and their servers do the work, so device speed doesn’t matter.',
+    ],
+    weWin: [
+      'No daily conversion count, no processing time cap and no low-priority queue.',
+      'Changing the container when the codecs fit is instant and lossless, with no upload wait.',
+      'Your file never leaves your device at all.',
+    ],
+  },
   {
     slug: 'veed',
     name: 'VEED',
