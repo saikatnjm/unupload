@@ -1,8 +1,8 @@
 ---
 // Shared tool UI: file picker, model + language choice, progress, errors. Tool-specific output goes in the slot.
 import Icon from './Icon.astro';
-interface Props { accept: string; action: string; pick: string }
-const { accept, action, pick } = Astro.props;
+interface Props { accept: string; action: string; pick: string; whisper?: boolean } // whisper: show model + language menus
+const { accept, action, pick, whisper = true } = Astro.props;
 const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['id', 'Indonesian'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['mr', 'Marathi'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
 ---
 <section class="tool" data-tool data-accept={accept}>
@@ -16,8 +16,8 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
       <Icon name="check" size={18} class="ok" /><span data-name></span><button class="link" type="button" data-change>Change</button>
     </div>
     <div class="opts">
-      <label>Model <select data-model></select></label>
-      <label>Language <select data-lang>{LANGS.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+      {whisper && <label>Model <select data-model></select></label>}
+      {whisper && <label>Language <select data-lang>{LANGS.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>}
       <button class="btn" type="button" data-start>{action}</button>
     </div>
     <div class="status" data-status hidden aria-live="polite">
@@ -35,9 +35,9 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
 .drop .up{color:var(--accent)}
 .drop .fmt{font-size:.9rem;color:var(--muted)}
 .panel{border:1px solid var(--border);border-radius:16px;padding:.4rem 1.2rem 1rem}
-.file{display:flex;gap:.6rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--border);word-break:break-all}
+.file{display:flex;gap:.6rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 .file .ok{color:var(--accent)}
-.file .link{margin-left:auto}
+.file .link{margin-left:auto;white-space:nowrap}
 .opts{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:end;padding:1rem 0 .2rem}
 .opts label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--muted)}
 .opts .btn{margin-left:auto}

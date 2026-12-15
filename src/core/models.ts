@@ -23,3 +23,13 @@ export async function isCached(size: WhisperSize): Promise<boolean> {
     return false;
   }
 }
+
+// Vocal remover: Deezer's official Spleeter 2-stem model (MIT), converted to ONNX by sherpa-onnx's
+// Apache-2.0 script. Pinned to a commit so the files can never change under us.
+export const SPLEETER = {
+  repo: 'csukuangfj/sherpa-onnx-spleeter-2stems-fp16',
+  rev: '93ba771920ade509f8cbd6825b1a90856c797e08', // checked: same outputs as our own conversion of Deezer's v1.4.0 2stems.tar.gz
+  files: { vocals: 'vocals.fp16.onnx', accompaniment: 'accompaniment.fp16.onnx' },
+  mb: 39,
+};
+export const spleeterUrl = (f: string) => `${MODEL_HOST}${SPLEETER.repo}/resolve/${SPLEETER.rev}/${f}`;

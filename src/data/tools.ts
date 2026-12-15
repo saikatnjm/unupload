@@ -3,7 +3,7 @@ import type { IconName } from '../components/Icon.astro';
 
 export interface Tool {
   slug: string;          // URL path, no slashes
-  key: 'transcribe' | 'subtitles';
+  key: 'transcribe' | 'subtitles' | 'vocals';
   nav: string;           // short name for links
   short: string;         // header link label
   icon: IconName;
@@ -47,7 +47,7 @@ const en: Tool[] = [
       { q: 'How accurate is it?', a: 'It uses OpenAI Whisper, an open-source speech model. The Small model is the most accurate; Tiny is fastest and smallest to download. Clear audio gives the best results.' },
       { q: 'Why does it download a model first?', a: 'The AI runs on your device, so your browser needs the model file once. It is cached, so the next visit starts instantly and works offline.' },
     ],
-    related: ['add-subtitles-to-video'],
+    related: ['add-subtitles-to-video', 'remove-vocals-from-song'],
   },
   {
     slug: 'add-subtitles-to-video',
@@ -73,7 +73,33 @@ const en: Tool[] = [
       { q: 'What is the difference between SRT and burned-in subtitles?', a: 'An SRT or VTT file is a separate caption track that players and YouTube can turn on or off. Burned-in subtitles are drawn onto the video itself, so they show everywhere, including Instagram and WhatsApp.' },
       { q: 'Which languages work?', a: 'About 99 languages via the Whisper speech model, with automatic language detection.' },
     ],
-    related: ['transcribe-audio-to-text'],
+    related: ['transcribe-audio-to-text', 'remove-vocals-from-song'],
+  },
+  {
+    slug: 'remove-vocals-from-song',
+    key: 'vocals',
+    nav: 'Vocal remover',
+    short: 'Vocals',
+    icon: 'mic-off',
+    sample: { file: 'my-song.mp3', lines: [['Music', 'my-song (music).wav · karaoke track'], ['Vocals', 'my-song (vocals).wav · a cappella']] },
+    title: 'Vocal Remover Free: Remove Vocals From Any Song, No Upload | Unupload',
+    description:
+      'Free AI vocal remover that runs in your browser. Split a song into a karaoke track and an a cappella. No upload, no signup, no limits.',
+    h1: 'Remove vocals from a song',
+    lead: 'Free. No upload, no signup, no limits.',
+    steps: [
+      'Drop a song (MP3, WAV, M4A, FLAC, or a video).',
+      'Press Remove vocals. The AI splits the voice from the music.',
+      'Listen to both, then download the music and the vocals as WAV.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      { q: 'How good is it?', a: 'It uses Spleeter, the open-source model from Deezer. It works well for karaoke and practice tracks, but a faint trace of the voice can remain, especially with heavy effects, reverb or backing vocals.' },
+      { q: 'Is there a length limit?', a: 'No caps. Longer songs take longer and need more memory; a typical 4-minute song takes well under a minute on a recent laptop.' },
+      { q: 'What do I get?', a: 'Two WAV files at CD quality (44.1 kHz, 16-bit stereo): the music without vocals, and the vocals on their own.' },
+      { q: 'Can I use it on any song?', a: 'Use it on songs you have the rights to, such as your own recordings, royalty-free music or for private practice. Sharing separated tracks of someone else’s song may need the rights holder’s permission.' },
+    ],
+    related: ['transcribe-audio-to-text', 'add-subtitles-to-video'],
   },
 ];
 
@@ -81,7 +107,6 @@ export const TOOLS: Record<Locale, Tool[]> = { en };
 
 /** Shown on the home page as "soon"; no page yet. */
 export const UPCOMING: { name: string; icon: IconName }[] = [
-  { name: 'Vocal remover', icon: 'mic-off' },
   { name: 'Remove background', icon: 'photo-off' },
   { name: 'Convert video and audio', icon: 'convert' },
 ];

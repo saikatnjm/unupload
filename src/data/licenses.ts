@@ -2,6 +2,8 @@
 export const LICENSES: { name: string; use: string; license: string; url: string }[] = [
   { name: 'Whisper (OpenAI)', use: 'Speech recognition model weights', license: 'MIT', url: 'https://github.com/openai/whisper' },
   { name: 'onnx-community/whisper-* (ONNX conversions)', use: 'Browser-ready Whisper files', license: 'Apache-2.0', url: 'https://huggingface.co/onnx-community/whisper-base' },
+  { name: 'Spleeter (Deezer)', use: 'Vocal remover model weights (2 stems)', license: 'MIT (code and pre-trained models, per Deezer’s JOSS paper)', url: 'https://github.com/deezer/spleeter' },
+  { name: 'sherpa-onnx Spleeter export', use: 'Script that converts Spleeter to ONNX', license: 'Apache-2.0', url: 'https://github.com/k2-fsa/sherpa-onnx/tree/master/scripts/spleeter' },
   { name: 'Transformers.js', use: 'Runs AI models in the browser', license: 'Apache-2.0', url: 'https://github.com/huggingface/transformers.js' },
   { name: '@huggingface/tokenizers', use: 'Text tokenizer', license: 'Apache-2.0', url: 'https://github.com/huggingface/tokenizers.js' },
   { name: '@huggingface/jinja', use: 'Template engine', license: 'MIT', url: 'https://github.com/huggingface/huggingface.js' },

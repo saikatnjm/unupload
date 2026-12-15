@@ -29,4 +29,4 @@ export function fmtDuration(s: number): string {
   return `${Math.floor(m / 60)} h ${m % 60} min`;
 }
 
-export const fmtMB = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
+export const fmtMB = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${Math.round(bytes / 1e6)} MB`);

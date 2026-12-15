@@ -34,7 +34,7 @@ const canonical = new URL(path, SITE_ORIGIN).href;
   <a class="logo" href="/">un<span>upload</span></a>
   <nav aria-label="Tools">
     {TOOLS.en.map((t) => <a href={`/${t.slug}`} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.short}</a>)}
-    <a href="/compare" aria-current={path.startsWith('/compare') ? 'page' : undefined}>Compare</a>
+    <a class="cmp" href="/compare" aria-current={path.startsWith('/compare') ? 'page' : undefined}>Compare</a>
   </nav>
 </div></header>
 <main><div class="wrap"><slot /></div></main>

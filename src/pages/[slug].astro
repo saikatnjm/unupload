@@ -4,6 +4,7 @@ import ToolShell from '../components/ToolShell.astro';
 import Icon from '../components/Icon.astro';
 import TranscribeScript from '../components/TranscribeScript.astro';
 import SubtitlesScript from '../components/SubtitlesScript.astro';
+import VocalsScript from '../components/VocalsScript.astro';
 import { TOOLS, toolBySlug, type Tool } from '../data/tools';
 import { COMPETITORS } from '../data/compare';
 import { SITE_ORIGIN, BRAND } from '../config/site';
@@ -25,7 +26,7 @@ const jsonld = [
   },
 ];
 const related = tool.related.map((s) => toolBySlug('en', s)!).filter(Boolean);
-const isVideo = tool.key === 'subtitles';
+const isVideo = tool.key === 'subtitles', isSong = tool.key === 'vocals';
 const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 ---
 <Base title={tool.title} description={tool.description} jsonld={jsonld}>
@@ -36,9 +37,10 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
   </section>
 
   <ToolShell
-    accept={isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.mkv,.mov'}
-    action={isVideo ? 'Generate subtitles' : 'Transcribe'}
-    pick={isVideo ? 'Choose a video' : 'Choose audio or video'}
+    accept={isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.flac,.mkv,.mov'}
+    action={isVideo ? 'Generate subtitles' : isSong ? 'Remove vocals' : 'Transcribe'}
+    pick={isVideo ? 'Choose a video' : isSong ? 'Choose a song' : 'Choose audio or video'}
+    whisper={!isSong}
   >
     {tool.key === 'transcribe' && (
       <div class="out" data-out hidden>
@@ -63,6 +65,13 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
           <button class="btn ghost" type="button" data-dl="srt">SRT</button>
           <button class="btn ghost" type="button" data-dl="vtt">VTT</button>
         </div>
+      </div>
+    )}
+    {isSong && (
+      <div class="out" data-out hidden>
+        <div class="stem"><b>Music</b><audio controls preload="metadata" data-play="music"></audio><button class="btn" type="button" data-dl="music">Download</button></div>
+        <div class="stem"><b>Vocals</b><audio controls preload="metadata" data-play="vocals"></audio><button class="btn ghost" type="button" data-dl="vocals">Download</button></div>
+        <p class="muted small" data-meta></p>
       </div>
     )}
   </ToolShell>
@@ -98,6 +107,7 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 
 {tool.key === 'transcribe' && <TranscribeScript />}
 {tool.key === 'subtitles' && <SubtitlesScript />}
+{tool.key === 'vocals' && <VocalsScript />}
 
 <style is:global>
 .howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem;align-items:center}
@@ -112,5 +122,8 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 .out textarea{width:100%;font:inherit;line-height:1.5;resize:vertical}
 .out video{width:100%;max-height:60vh;background:#000;border-radius:var(--radius);margin-bottom:.75rem}
 .small{font-size:.85rem}
+.stem{display:grid;grid-template-columns:4.5rem 1fr auto;gap:.75rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.stem audio{width:100%;height:2.5rem}
+@media (max-width:520px){.stem{grid-template-columns:1fr auto}.stem audio{grid-column:1/-1;grid-row:2}}
 .dl{display:flex;flex-wrap:wrap;gap:.5rem}
 </style>

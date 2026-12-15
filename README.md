@@ -4,7 +4,7 @@
 
 **AI video, audio and image tools that never upload your files.**
 
-Transcribe audio, add subtitles to video and more, free, with no signup, no watermark and no limits.
+Transcribe audio, add subtitles to video, remove vocals from songs and more, free, with no signup, no watermark and no limits.
 The AI runs in your browser, so your files never leave your device.
 
 ![Free](https://img.shields.io/badge/price-free-c2570c?style=flat-square)
@@ -43,13 +43,14 @@ Each competitor fact links to the vendor's own page, with the date it was checke
 |---|---|---|
 | [Transcribe audio to text](https://unupload.pages.dev/transcribe-audio-to-text) | Audio or video to text in about 99 languages, with auto-detect. Download TXT, SRT or DOCX. | Live |
 | [Add subtitles to video](https://unupload.pages.dev/add-subtitles-to-video) | Auto captions you can edit, then download SRT or VTT, or burn them into the video at full resolution. | Live |
-| Vocal remover | Split a song into vocals and music | Planned: waiting on a model with a clear commercial licence |
+| [Vocal remover](https://unupload.pages.dev/remove-vocals-from-song) | Split a song into a karaoke track and an a cappella. Download both as WAV. | Live |
 | Background remover | Transparent PNG at full size | Planned |
 | Video and audio converter | MP4, MOV, WebM, MP3 and more, one page per format pair | Planned |
 
 ## How it works
 
 - **Speech to text:** [OpenAI Whisper](https://github.com/openai/whisper) (Tiny, Base or Small, 8-bit) through [Transformers.js](https://github.com/huggingface/transformers.js) and [ONNX Runtime Web](https://onnxruntime.ai/). It uses WebGPU when the browser has it and falls back to WebAssembly on the CPU (multi-threaded, half your cores at most, so laptops stay cool).
+- **Vocal remover:** [Spleeter](https://github.com/deezer/spleeter), Deezer's 2-stem model (MIT), converted to ONNX with sherpa-onnx's Apache-2.0 script and pinned to a checked version. The STFT, masks and inverse STFT follow Deezer's reference code, with Deezer's "average" option above 11 kHz so the music keeps its high end.
 - **Reading and writing media:** [Mediabunny](https://mediabunny.dev/) with the browser's WebCodecs. Files are read in pieces straight from disk, so large videos don't need to fit in memory. Burned-in subtitles are written to the browser's private file storage, then saved where you choose.
 - **Long recordings:** audio is cut into 30-second windows, the same way Whisper's reference code does it. Silent parts are skipped and the language is detected from the first speech.
 - **Heavy work runs in Web Workers**, so the page stays responsive, and every step shows progress and the time left.
@@ -61,7 +62,7 @@ Only these, and never your file:
 | Request | When | Why |
 |---|---|---|
 | The page itself (Cloudflare Pages) | When you open it | Static HTML, CSS and JS |
-| Whisper model files (huggingface.co) | The first time you run a model | Shown with its size before it starts; cached by your browser afterwards |
+| Whisper and Spleeter model files (huggingface.co) | The first time you run a model | Shown with its size before it starts; cached by your browser afterwards |
 | ONNX Runtime `.wasm` (cdn.jsdelivr.net) | The first time you run a tool | The runtime is too large for Cloudflare Pages' 25 MiB file limit |
 | Cloudflare Web Analytics | When you open a page | Counts page views without cookies or cross-site tracking |
 
@@ -77,6 +78,7 @@ Measured on an 8-core laptop CPU with **no GPU acceleration** (Chrome, December 
 | 55-minute video, subtitles, Base model | About 2.8× real time |
 | Subtitles burned into a 55-minute video | 3 minutes, at the original resolution |
 | Opening a 625 MB video and reading its audio | 27 seconds |
+| Vocal remover, 11-second song | 2 s in Chrome (about 4.5× real time); about 1× real time in Firefox |
 
 Phones default to the Tiny model (41 MB) to keep downloads small and speed reasonable.
 
@@ -118,6 +120,6 @@ Bug reports, fixes, translations and browser test results are welcome. Read [CON
 
 ## License
 
-The Unupload code is [MIT](LICENSE). It uses only permissively licensed code and models (MIT, Apache-2.0, BSD, MPL-2.0); the full list with each licence is on the [Licenses page](https://unupload.pages.dev/licenses). Whisper is MIT-licensed by OpenAI.
+The Unupload code is [MIT](LICENSE). It uses only permissively licensed code and models (MIT, Apache-2.0, BSD, MPL-2.0); the full list with each licence is on the [Licenses page](https://unupload.pages.dev/licenses). Whisper is MIT-licensed by OpenAI; Spleeter is MIT-licensed by Deezer.
 
 Competitor names are trademarks of their owners and are used only to compare features.

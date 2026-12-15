@@ -16,14 +16,16 @@ export interface Run {
 export function toolShell(onRun: (r: Run) => Promise<void>, onCancel: () => void, onFile?: (f: File) => void) {
   const root = document.querySelector<HTMLElement>('[data-tool]')!;
   const $ = <T extends HTMLElement>(k: string) => root.querySelector<T>(`[data-${k}]`)!;
+  const $$ = <T extends HTMLElement>(k: string) => root.querySelector<T>(`[data-${k}]`); // optional parts
   const drop = $('drop'), fileRow = $('file'), opts = $('opts'), status = $('status'), err = $('err');
-  const model = $<HTMLSelectElement>('model'), lang = $<HTMLSelectElement>('lang'), start = $<HTMLButtonElement>('start');
+  const model = $$<HTMLSelectElement>('model'), lang = $$<HTMLSelectElement>('lang'), start = $<HTMLButtonElement>('start');
   const bar = $('bar'), label = $('label');
   let file: File | null = null, busy = false, phase = '';
   const eta = new Eta();
 
   const def: WhisperSize = isPhone() ? 'tiny' : 'base';
   const fill = async () => {
+    if (!model) return; // tools without a Whisper model menu
     const keep = (model.value || def) as WhisperSize; // keep the person's choice when refreshing "ready" labels
     model.innerHTML = '';
     for (const [k, m] of Object.entries(WHISPER) as [WhisperSize, (typeof WHISPER)[WhisperSize]][]) {
@@ -57,7 +59,7 @@ export function toolShell(onRun: (r: Run) => Promise<void>, onCancel: () => void
     if (!file || busy) return;
     busy = true; start.disabled = true; show(err, false); show(status, true);
     try {
-      await onRun({ file, size: model.value as WhisperSize, language: lang.value || null, ...run });
+      await onRun({ file, size: (model?.value || def) as WhisperSize, language: lang?.value || null, ...run });
       fill();
     } catch (e) {
       if (/cancel/.test(String((e as any)?.message))) return;
