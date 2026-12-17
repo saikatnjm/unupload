@@ -16,3 +16,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build   # fails if a page is over its size budget or a file is over 25 MiB
+      - name: Ping IndexNow (Bing, Yandex) once the deploy is live
+        if: github.event_name == 'push'
+        run: node scripts/indexnow.mjs
+        timeout-minutes: 12
