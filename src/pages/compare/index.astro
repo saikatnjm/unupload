@@ -4,11 +4,12 @@ import { COMPETITORS } from '../../data/compare';
 const groups = [
   { task: 'auto subtitles', title: 'Auto subtitles', us: 'Unupload: no watermark, full resolution, no minute caps' },
   { task: 'transcription', title: 'Transcription', us: 'Unupload: unlimited, no account, nothing uploaded' },
+  { task: 'background removal', title: 'Background removal', us: 'Unupload: full-size downloads, no account, nothing uploaded (best on people)' },
   { task: 'vocal removal', title: 'Vocal removal', us: 'Unupload: free downloads, no minute caps, nothing uploaded' },
   { task: 'video and audio conversion', title: 'Video and audio conversion', us: 'Unupload: no daily caps, instant when it can copy, nothing uploaded' },
 ];
 ---
-<Base title="Unupload Compared: Free Subtitles, Transcription, Vocal Remover and Converter Tools | Unupload" description={`How Unupload’s free in-browser tools compare with popular subtitle, transcription, vocal remover and file converter services. Checked December 2026.`}>
+<Base title="Unupload Compared: Free Subtitles, Transcription, Background Remover, Vocal Remover and Converter Tools | Unupload" description={`How Unupload’s free in-browser tools compare with popular subtitle, transcription, background remover, vocal remover and file converter services. Checked December 2026.`}>
   <h1>How Unupload compares</h1>
   <p class="muted lead">What popular cloud tools give you for free, next to Unupload. Sourced from their own pricing pages, checked December 2026.</p>
   {groups.map((g) => (
@@ -18,11 +19,11 @@ const groups = [
       <ul class="cmp-list">
         {COMPETITORS.filter((c) => c.task === g.task).map((c) => (
           <li>
-            <a class="main" href={`/compare/${c.slug}-vs-unupload`}>
-              <b>{c.name} <span>vs Unupload</span></b>
-              <span class="muted">Free plan: {c.limits}</span>
+            <a class="main" href={c.gone ? `/alternatives/${c.slug}` : `/compare/${c.slug}-vs-unupload`}>
+              <b>{c.name} <span>{c.gone ? 'alternative' : 'vs Unupload'}</span></b>
+              <span class="muted">{c.gone ? c.limits : `Free plan: ${c.limits}`}</span>
             </a>
-            <a class="alt" href={`/alternatives/${c.slug}`}>Free alternative</a>
+            {!c.gone && <a class="alt" href={`/alternatives/${c.slug}`}>Free alternative</a>}
           </li>
         ))}
       </ul>

@@ -5,16 +5,16 @@ const { c, sources = false } = Astro.props;
 ---
 <div class="cmp-wrap">
 <table class="cmp">
-  <thead><tr><th></th><th>{c.name} free plan</th><th>Unupload</th></tr></thead>
+  <thead><tr><th></th><th>{c.label ?? `${c.name} free plan`}</th><th>Unupload</th></tr></thead>
   <tbody>
     {c.rows.map((r) => (
       <tr>
         <th scope="row">{r.feature}</th>
-        <td data-l={c.name}>{r.them}{sources && r.src && <> <a class="src" href={r.src} rel="nofollow noopener">source</a></>}</td>
+        <td data-l={c.gone ? 'Canva' : c.name}>{r.them}{sources && r.src && <> <a class="src" href={r.src} rel="nofollow noopener">source</a></>}</td>
         <td class="us" data-l="Unupload">{r.us}</td>
       </tr>
     ))}
-    <tr><th scope="row">Price</th><td data-l={c.name}>{c.price ?? 'Free plan, paid plans to lift limits'}</td><td class="us" data-l="Unupload">Free</td></tr>
+    <tr><th scope="row">Price</th><td data-l={c.gone ? 'Canva' : c.name}>{c.price ?? 'Free plan, paid plans to lift limits'}</td><td class="us" data-l="Unupload">Free</td></tr>
   </tbody>
 </table>
 </div>

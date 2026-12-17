@@ -7,19 +7,19 @@ import { COMPETITORS, BENCH, checkedOn, type Competitor } from '../../data/compa
 import { toolBySlug } from '../../data/tools';
 
 export function getStaticPaths() {
-  return COMPETITORS.map((c) => ({ params: { slug: `${c.slug}-vs-unupload` }, props: { c } }));
+  return COMPETITORS.filter((c) => !c.gone).map((c) => ({ params: { slug: `${c.slug}-vs-unupload` }, props: { c } }));
 }
 const { c } = Astro.props as { c: Competitor };
 const tool = toolBySlug('en', c.tool)!;
 const Task = c.task.replace(/\b\w/g, (m) => m.toUpperCase());
 const CHECKED = checkedOn(c);
 const month = CHECKED.split(' ').slice(1).join(' ');
-const isVideo = c.task === 'auto subtitles', isConvert = c.task.includes('conversion'), isVocals = c.task === 'vocal removal';
-const gate = isConvert ? 'daily caps' : isVocals ? 'minute caps, download locks' : 'a watermark, limits';
+const isVideo = c.task === 'auto subtitles', isConvert = c.task.includes('conversion'), isVocals = c.task === 'vocal removal', isBg = c.task === 'background removal';
+const gate = isConvert ? 'daily caps' : isVocals ? 'minute caps, download locks' : isBg ? 'download limits' : 'a watermark, limits';
 ---
 <Base
   title={`${c.name} vs Unupload: Free ${Task} Compared (${month}) | Unupload`}
-  description={`${c.name} vs Unupload for ${c.task}: ${isConvert ? 'daily limits, file size' : isVocals ? 'downloads, limits' : 'watermark, limits'}, privacy and speed compared, with sources. Checked ${CHECKED}.`}
+  description={`${c.name} vs Unupload for ${c.task}: ${isConvert ? 'daily limits, file size' : isVocals || isBg ? 'downloads, limits' : 'watermark, limits'}, privacy and speed compared, with sources. Checked ${CHECKED}.`}
 >
   <h1>{c.name} vs Unupload</h1>
   <p class="muted lead">Both do {c.task}. {c.name} is {c.about ?? 'a cloud service with a free plan and paid upgrades'}. Unupload {isConvert ? 'converts' : 'runs the AI'} in your browser, so it’s free with no limits, but speed depends on your device. Here’s what each gives you for free, checked {CHECKED}.</p>
@@ -30,7 +30,7 @@ const gate = isConvert ? 'daily caps' : isVocals ? 'minute caps, download locks'
   <h2>Speed: what we measured</h2>
   <p>We tested Unupload on {BENCH.device}, which is a slow case. Machines with GPU support are faster.</p>
   <ul>
-    {isVocals ? <li>{BENCH.vocals}</li> : isConvert ? <><li>{BENCH.copy}</li><li>{BENCH.encode}</li></> : <>
+    {isBg ? <li>{BENCH.bg}</li> : isVocals ? <li>{BENCH.vocals}</li> : isConvert ? <><li>{BENCH.copy}</li><li>{BENCH.encode}</li></> : <>
     <li>{isVideo ? BENCH.subtitles : BENCH.transcribe}</li>
     {isVideo ? <li>{BENCH.burn}</li> : <li>{BENCH.subtitles}</li>}
     <li>{BENCH.big}</li></>}
@@ -44,7 +44,7 @@ const gate = isConvert ? 'daily caps' : isVocals ? 'minute caps, download locks'
   <ul>{c.weWin.map((w) => <li>{w}</li>)}</ul>
 
   <h2>Verdict</h2>
-  <p>{isVocals ? `Need drums, bass or other stems, or the fastest result on a slow phone? ${c.name} is a good pick.` : isConvert ? `Need an unusual format, fine encoder settings or an API? ${c.name} is a good pick.` : `Need a full editor, team features or the fastest result on a slow phone? ${c.name} is a good pick and worth paying for.`} Need {c.task} without {gate} or an account, or have a file you’d rather not upload? Use Unupload.</p>
+  <p>{isBg ? `Removing backgrounds from products, pets or logos, or need touch-up brushes? ${c.name} is the better pick: our remover is made for photos of people.` : isVocals ? `Need drums, bass or other stems, or the fastest result on a slow phone? ${c.name} is a good pick.` : isConvert ? `Need an unusual format, fine encoder settings or an API? ${c.name} is a good pick.` : `Need a full editor, team features or the fastest result on a slow phone? ${c.name} is a good pick and worth paying for.`} Need {c.task} without {gate} or an account, or have a file you’d rather not upload? Use Unupload.</p>
   <p><a class="btn" href={`/${tool.slug}`}>{tool.h1} free</a> <a class="btn ghost" href={`/alternatives/${c.slug}`}>Free {c.name} alternative</a></p>
 
   <CompareFoot c={c} />

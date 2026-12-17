@@ -13,6 +13,7 @@ export const BENCH = {
   big: 'A 625 MB video opened and its audio read in 27 seconds',
   copy: 'A 31 MB 1080p MP4 changed to MOV in 1 second (copied, no quality loss)',
   encode: 'The same video re-encoded to a 720p MP4 in 6 seconds, or a 720p WebM in 9 seconds',
+  bg: 'A 2550 × 3188 portrait cut out in 5 seconds and downloaded at the same 2550 × 3188 size, once the 7 MB model had loaded',
   vocals: 'An 11-second song split into vocals and music in 2 seconds (about 4.5× real time); Firefox is slower, about real time',
 };
 
@@ -31,6 +32,8 @@ export interface Competitor {
   checked?: string;         // date its facts were read, when not CHECKED
   about?: string;           // what kind of service it is, when not "a cloud service with a free plan and paid upgrades"
   price?: string;           // its Price cell, when not "Free plan, paid plans to lift limits"
+  label?: string;           // the table's column heading, when not "<name> free plan"
+  gone?: { note: string; src: string }; // shut down or moved: gets an alternative page only, no "vs" page
 }
 
 const SUB_US = {
@@ -41,6 +44,33 @@ const SUB_US = {
   upload: 'Never uploaded: runs in your browser',
   files: 'SRT and VTT, free',
 };
+
+const BG_US = {
+  free: 'Unlimited, at your photo’s full size (tested at 2550 × 3188)',
+  signup: 'No account',
+  works: 'Photos of people; products, pets and objects often fail',
+  touch: 'None yet; edges can need cleanup',
+  upload: 'Never uploaded: runs in your browser',
+};
+
+// Canva's free background remover: shared by the Canva page and the remove.bg page (remove.bg now sends people there).
+const CANVA_ROWS: Row[] = [
+  { feature: 'Free high-resolution downloads', them: 'A limited number; unlimited needs a paid plan', us: BG_US.free, src: 'https://www.canva.com/features/background-remover/' },
+  { feature: 'Account', them: 'Log in or create a Canva account if prompted', us: BG_US.signup, src: 'https://www.canva.com/features/background-remover/' },
+  { feature: 'What it works on', them: 'People, products, animals, objects and logos', us: BG_US.works, src: 'https://www.canva.com/features/background-remover/' },
+  { feature: 'Touch-up tools', them: 'Erase and Restore brushes for hair, fur and edges', us: BG_US.touch, src: 'https://www.canva.com/features/background-remover/' },
+  { feature: 'Where your photo goes', them: 'Uploaded to Canva', us: BG_US.upload, src: 'https://www.canva.com/features/background-remover/' },
+];
+const CANVA_WIN = [
+  'Works on products, animals, objects and logos, not just people.',
+  'Erase and Restore brushes to fix hair, fur and edges by hand, plus bulk removal.',
+  'A full design editor: new backgrounds, templates, text and resizing in one place.',
+];
+const CANVA_US = [
+  'No download limit and no account: every cutout is free at full size.',
+  'Your photo never leaves your device, which matters for personal or client photos.',
+  'Open source, so you can check exactly what happens to your photo.',
+];
 
 const VOX_US = {
   upload: 'Never uploaded: runs in your browser',
@@ -59,6 +89,60 @@ const CV_US = {
 };
 
 export const COMPETITORS: Competitor[] = [
+  {
+    slug: 'canva',
+    name: 'Canva',
+    site: 'canva.com',
+    checked: '17 December 2026',
+    task: 'background removal',
+    tool: 'remove-background-from-photo',
+    hook: 'Canva’s background remover gives a limited number of free high-resolution downloads and asks you to log in; unlimited downloads need a paid plan.',
+    limits: 'Limited free HD downloads · account',
+    rows: CANVA_ROWS,
+    theyWin: CANVA_WIN,
+    weWin: CANVA_US,
+  },
+  {
+    slug: 'photoroom',
+    name: 'Photoroom',
+    site: 'photoroom.com',
+    checked: '17 December 2026',
+    task: 'background removal',
+    tool: 'remove-background-from-photo',
+    hook: 'Photoroom lists no free plan on its pricing page: you can start free, but high-resolution exports need a paid plan.',
+    limits: 'None listed · HD exports paid',
+    price: 'Paid from $7.50 a month billed yearly ($12.99 monthly), 1,000 exports a month',
+    rows: [
+      { feature: 'Free plan', them: 'None on its pricing page; you can start free', us: 'Everything is free', src: 'https://www.photoroom.com/pricing' },
+      { feature: 'High-resolution downloads', them: 'Need a paid plan', us: BG_US.free, src: 'https://www.photoroom.com/tools/background-remover' },
+      { feature: 'Made for', them: 'Product photos for online stores', us: BG_US.works, src: 'https://www.photoroom.com/tools/background-remover' },
+    ],
+    theyWin: [
+      'Built for product photos: clean cutouts of items, white backgrounds and shadows for online stores.',
+      'Batch editing, AI backgrounds and an API for whole catalogues.',
+      'Apps for phone and desktop, and their servers do the heavy work.',
+    ],
+    weWin: [
+      'Full-size downloads free, with no plan or trial.',
+      'Your photo never leaves your device.',
+      'Open source and free for good, with nothing to upsell.',
+    ],
+  },
+  {
+    slug: 'remove-bg',
+    name: 'remove.bg',
+    site: 'remove.bg',
+    checked: '17 December 2026',
+    task: 'background removal',
+    tool: 'remove-background-from-photo',
+    gone: { note: 'Most remove.bg services moved to Canva on 1 December 2026, and remove.bg now sends you to Canva’s background remover.', src: 'https://www.remove.bg/' },
+    hook: 'Canva, where remove.bg now sends you, gives a limited number of free high-resolution downloads and asks you to log in.',
+    limits: 'Moved to Canva on 1 December 2026',
+    label: 'Canva (where remove.bg sends you now)',
+    rows: CANVA_ROWS,
+    theyWin: CANVA_WIN,
+    weWin: CANVA_US,
+  },
   {
     slug: 'lalal-ai',
     name: 'LALAL.AI',

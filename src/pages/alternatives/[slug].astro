@@ -12,9 +12,14 @@ export function getStaticPaths() {
 const { c } = Astro.props as { c: Competitor };
 const tool = toolBySlug('en', c.tool)!;
 const Task = c.task.replace(/\b\w/g, (m) => m.toUpperCase());
-const isConvert = c.task.includes('conversion'), isVocals = c.task === 'vocal removal';
-const perks = isConvert ? 'no daily caps, no account' : isVocals ? 'full downloads, no minute caps' : 'no watermark, no limits';
-const faq = isVocals ? [
+const isConvert = c.task.includes('conversion'), isVocals = c.task === 'vocal removal', isBg = c.task === 'background removal';
+const perks = isBg ? 'full-size downloads, no account' : isConvert ? 'no daily caps, no account' : isVocals ? 'full downloads, no minute caps' : 'no watermark, no limits';
+const faq = isBg ? [
+  { q: `Is Unupload really free?`, a: `Yes. There is no paid plan: every cutout downloads free at your photo’s full size, with no account and no limit on how many.` },
+  { q: `Is my photo uploaded?`, a: `No. The background-removal model (MODNet, 7 MB) downloads to your browser once and runs there. You can check: open your browser’s developer tools, go to the Network tab, and run a photo. It never appears in any request.` },
+  { q: `Does it work on products, pets or logos?`, a: `Not well. The model is trained on people, so it’s good on portraits and selfies, but products, animals and objects often come out broken. For those, ${c.gone ? 'Canva' : c.name} is the better choice.` },
+  { q: `How fast is it?`, a: `${BENCH.bg}, on ${BENCH.device}.` },
+] : isVocals ? [
   { q: `Is Unupload really free?`, a: `Yes. There is no paid plan: both tracks download free, with no minute allowance and no account. The AI runs on your own device, so it costs us almost nothing to offer.` },
   { q: `Is my song uploaded?`, a: `No. The separation model downloads to your browser once and runs there. You can check: open your browser’s developer tools, go to the Network tab, and run a song. It never appears in any request.` },
   { q: `Is it as good as ${c.name}?`, a: `Unupload uses Spleeter, Deezer’s open-source 2-stem model. It splits vocals and music only, not drums or bass, and dense mixes can leave some bleed.` },
@@ -34,21 +39,22 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 ---
 <Base
   title={`Free ${c.name} Alternative for ${Task}: ${c.task === 'auto subtitles' ? 'No Watermark' : 'No Limits'}, No Signup | Unupload`}
-  description={`${c.hook} Unupload does ${c.task} free in your browser: ${perks}, no upload.`}
+  description={`${c.gone ? `${c.name}: ${c.limits}. ` : ''}${c.hook} Unupload does ${c.task} free in your browser: ${perks}, no upload.`}
   jsonld={jsonld}
 >
   <h1>A free {c.name} alternative for {c.task}</h1>
+  {c.gone && <p class="gone">{c.gone.note} <a href={c.gone.src} rel="nofollow noopener">Source</a></p>}
   <p class="muted lead">{c.hook} Unupload does it free in your browser, with {perks} and nothing uploaded.</p>
   <p><a class="btn" href={`/${tool.slug}`}>{tool.h1} free</a></p>
 
   <h2>What you get for free</h2>
-  <CompareTable c={c} />
-  <p class="small"><a href={`/compare/${c.slug}-vs-unupload`}>Full {c.name} vs Unupload comparison, with sources</a></p>
+  <CompareTable c={c} sources={!!c.gone} />
+  {!c.gone && <p class="small"><a href={`/compare/${c.slug}-vs-unupload`}>Full {c.name} vs Unupload comparison, with sources</a></p>}
 
   <h2>How to switch</h2>
   <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
 
-  <h2>When {c.name} is the better choice</h2>
+  <h2>When {c.gone ? 'Canva' : c.name} is the better choice</h2>
   <ul>{c.theyWin.map((w) => <li>{w}</li>)}</ul>
 
   <h2>Questions</h2>
@@ -56,4 +62,4 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 
   <CompareFoot c={c} />
 </Base>
-<style>.lead{margin:0 0 1rem;max-width:40rem}.small{font-size:.9rem}</style>
+<style>.gone{margin:0 0 .75rem;padding:.6rem .8rem;border-left:3px solid var(--accent);font-size:.95rem;max-width:40rem}.lead{margin:0 0 1rem;max-width:40rem}.small{font-size:.9rem}</style>

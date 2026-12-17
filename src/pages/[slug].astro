@@ -127,7 +127,7 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 
   {rivals.length > 0 && <>
     <h2>Compared with</h2>
-    <ul class="rel">{rivals.map((c) => <li><a href={`/compare/${c.slug}-vs-unupload`}>{c.name} vs Unupload</a></li>)}</ul>
+    <ul class="rel">{rivals.map((c) => <li><a href={c.gone ? `/alternatives/${c.slug}` : `/compare/${c.slug}-vs-unupload`}>{c.gone ? `${c.name} alternative` : `${c.name} vs Unupload`}</a></li>)}</ul>
   </>}
 </Base>
 
