@@ -1,11 +1,12 @@
 ---
 import '../styles/global.css';
 import { SITE_ORIGIN, BRAND, CF_BEACON_TOKEN, GSC_VERIFICATION } from '../config/site';
-import { MAIN } from '../data/tools';
+import { MAIN, GROUPS, TOOLS } from '../data/tools';
 interface Props { title: string; description: string; jsonld?: object[]; lang?: string }
 const { title, description, jsonld = [], lang = 'en' } = Astro.props;
 // Pages are built as /page.html but served at /page; the canonical URL has no extension.
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const group = TOOLS.en.find((t) => path === `/${t.slug}`)?.group; // which header link to underline
 const canonical = new URL(path, SITE_ORIGIN).href;
 ---
 <!doctype html>
@@ -33,7 +34,7 @@ const canonical = new URL(path, SITE_ORIGIN).href;
 <header class="top"><div class="wrap">
   <a class="logo" href="/">un<span>upload</span></a>
   <nav aria-label="Tools">
-    {MAIN.map((t) => <a href={`/${t.slug}`} aria-current={path === `/${t.slug}` ? 'page' : undefined}>{t.short}</a>)}
+    {GROUPS.map((g) => <a href={`/#${g.id}`} aria-current={group === g.id ? 'true' : undefined}>{g.name}</a>)}
     <a class="cmp" href="/compare" aria-current={path.startsWith('/compare') ? 'page' : undefined}>Compare</a>
   </nav>
 </div></header>

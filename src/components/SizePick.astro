@@ -1,0 +1,11 @@
+---
+// "Size" menu with an exact limit and a custom value. Values are bytes (1 KB = 1,000 bytes).
+interface Props { label?: string; options: [string, string][]; value?: string; unit?: 'KB' | 'MB' }
+const { label = 'Size', options, value = '', unit = 'KB' } = Astro.props;
+---
+<label>{label} <select data-size>{options.map(([v, l]) => <option value={v} selected={v === value}>{l}</option>)}<option value="custom">Custom size…</option></select></label>
+<div class="custom" data-custom hidden>
+  <label>Under <input type="text" inputmode="decimal" autocomplete="off" size="5" value={unit === 'KB' ? '150' : '15'} /></label>
+  <label>Unit <select><option value="1000" selected={unit === 'KB'}>KB</option><option value="1000000" selected={unit === 'MB'}>MB</option></select></label>
+</div>
+<style>.custom{display:flex;gap:.5rem;align-items:end}</style>

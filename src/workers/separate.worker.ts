@@ -70,7 +70,7 @@ async function decode(file: File): Promise<[Int16Array, Int16Array]> {
   let n = 0;
   const output = new Output({ format: new WavOutputFormat(), target: new NullTarget() });
   const conv = await Conversion.init({
-    input, output, video: { discard: true },
+    input, output, tracks: 'primary', video: { discard: true },
     audio: {
       numberOfChannels: 2, sampleRate: SR,
       process: (s: any) => {

@@ -30,3 +30,6 @@ export function fmtDuration(s: number): string {
 }
 
 export const fmtMB = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${Math.round(bytes / 1e6)} MB`);
+
+/** Like fmtMB with one decimal, for results that must be compared with a size target. */
+export const fmtSize = (bytes: number) => (bytes < 1e6 ? `${bytes < 1e4 ? Math.max(0.1, Math.round(bytes / 100) / 10) : Math.round(bytes / 1e3)} KB` : `${Math.round(bytes / 1e5) / 10} MB`);

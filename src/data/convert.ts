@@ -16,7 +16,7 @@ const ANY = 'audio/*,video/*,.m4a,.flac,.mkv,.mov,.webm,.ts';
 interface Spec { slug: string; from: string; to: Target; accept: string; nav: string; title: string; description: string; steps: [string, string, string]; faq: { q: string; a: string }[]; related: string[] }
 
 const page = (s: Spec): Tool => ({
-  slug: s.slug, key: 'convert', nav: s.nav, short: 'Convert', icon: 'convert', listed: false,
+  slug: s.slug, key: 'convert', group: 'media', nav: s.nav, icon: 'convert', listed: false,
   convert: { to: s.to, accept: s.accept },
   sample: { file: `${s.from} to ${s.to.toUpperCase()}`, lines: [['In', `my-file.${s.from === 'video' ? 'mov' : s.from.toLowerCase()}`], ['Out', `my-file.${s.to}`]] },
   title: s.title, description: s.description, h1: `Convert ${s.from} to ${s.to.toUpperCase()}`,
@@ -25,7 +25,7 @@ const page = (s: Spec): Tool => ({
 
 export const CONVERT: Tool[] = [
   {
-    slug: 'convert-video-and-audio', key: 'convert', nav: 'Convert video and audio', short: 'Convert', icon: 'convert',
+    slug: 'convert-video-and-audio', key: 'convert', group: 'media', nav: 'Convert video and audio', icon: 'convert', hub: { title: 'Popular conversions' },
     convert: { to: null, accept: ANY },
     sample: { file: 'holiday.mov → MP4', lines: [['MP4', 'Plays everywhere'], ['MP3', 'Just the sound'], ['WebM', 'Small, for the web']] },
     title: 'Convert Video and Audio Free: MP4, MOV, MKV, MP3, WAV | No Upload | Unupload',
@@ -38,7 +38,7 @@ export const CONVERT: Tool[] = [
       { q: 'Why is it sometimes instant?', a: 'If the video and audio inside your file already suit the new format, they are copied into the new file without re-encoding. That is fast and loses no quality. Otherwise the file is re-encoded on your device.' },
       LIMITS,
     ],
-    related: ['mp4-to-mp3', 'mov-to-mp4', 'mkv-to-mp4', 'wav-to-mp3'],
+    related: ['compress-video'],
   },
   page({
     slug: 'mp4-to-mp3', from: 'MP4', to: 'mp3', accept: VIDEO, nav: 'MP4 to MP3',

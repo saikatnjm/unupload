@@ -1,8 +1,11 @@
 /// <reference lib="webworker" />
 // Burn subtitles into a video: decode → draw frame + caption on a canvas → encode (browser H.264/VP9).
 // Output streams to an OPFS file, so large videos never sit in memory.
-import { Input, BlobSource, ALL_FORMATS, Output, Mp4OutputFormat, StreamTarget, Conversion, QUALITY_HIGH } from 'mediabunny';
+import { Input, BlobSource, ALL_FORMATS, Output, Mp4OutputFormat, StreamTarget, Conversion } from 'mediabunny';
 import type { Segment } from './whisper.worker';
+import { fitLines } from '../core/captions';
+import { cleanScratch } from '../core/scratch';
+import { sharpEnough } from '../core/bitrate';
 
 export type BurnIn = { file: File; cues: Segment[]; outName: string };
 export type BurnOut =
@@ -12,6 +15,7 @@ export type BurnOut =
 
 const post = (m: BurnOut) => (self as any).postMessage(m);
 
+let shown = '', lines: string[] = [];
 function drawCaption(ctx: OffscreenCanvasRenderingContext2D, text: string, w: number, h: number) {
   const size = Math.round(Math.min(w, h) * 0.055);
   ctx.font = `600 ${size}px system-ui, sans-serif`;
@@ -21,7 +25,7 @@ function drawCaption(ctx: OffscreenCanvasRenderingContext2D, text: string, w: nu
   ctx.lineWidth = size * 0.18;
   ctx.strokeStyle = 'rgba(0,0,0,.85)';
   ctx.fillStyle = '#fff';
-  const lines = text.split('\n');
+  if (shown !== `${w} ${text}`) { shown = `${w} ${text}`; lines = fitLines(text, (l) => ctx.measureText(l).width <= w * 0.92); }
   let y = h - Math.round(h * 0.07);
   for (let i = lines.length - 1; i >= 0; i--) {
     ctx.strokeText(lines[i], w / 2, y, w * 0.92);
@@ -36,7 +40,7 @@ self.onmessage = async (e: MessageEvent<BurnIn>) => {
   try {
     const root = await navigator.storage.getDirectory();
     // Remove leftovers from earlier runs so they don't eat the user's storage.
-    for await (const k of (root as any).keys()) if (k.startsWith('unupload-') && k !== outName) await root.removeEntry(k).catch(() => {});
+    await cleanScratch(root, outName);
     const handle = await root.getFileHandle(outName, { create: true });
     const access = await (handle as any).createSyncAccessHandle();
     access.truncate(0);
@@ -46,13 +50,16 @@ self.onmessage = async (e: MessageEvent<BurnIn>) => {
 
     const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
     const output = new Output({ format: new Mp4OutputFormat(), target: new StreamTarget(writable as any, { chunked: true }) });
+    const vt = await input.getPrimaryVideoTrack();
+    if (!vt) throw new Error('no video track');
+    const quality = sharpEnough(file, await input.computeDuration(), vt.displayWidth * vt.displayHeight);
     let canvas: OffscreenCanvas | null = null, ctx: OffscreenCanvasRenderingContext2D | null = null;
     let ci = 0;
     const conv = await Conversion.init({
       input, output,
       video: {
         forceTranscode: true,
-        bitrate: QUALITY_HIGH, // keep the source's sharpness; captions must not cost quality
+        quality,
         process: (s) => {
           const rot = s.rotation % 180 !== 0;
           const w = rot ? s.displayHeight : s.displayWidth, h = rot ? s.displayWidth : s.displayHeight;

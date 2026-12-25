@@ -20,7 +20,7 @@ const shell = toolShell(async (r) => {
     phase: (p) => r.status(p === 'download' ? 'Downloading AI model (once)' : p === 'decode' ? 'Reading audio' : 'Transcribing'),
     progress: (v, l, t) => r.progress(v, l && t ? `${fmtMB(l)} of ${fmtMB(t)}` : undefined),
     segments: (s) => { segs.push(...s); text.value = toTXT(segs); text.scrollTop = text.scrollHeight; },
-  });
+  }).catch((e) => { out.hidden = !segs.length; meta.textContent = 'Stopped early: this text is not complete.'; throw e; });
   segs = res.segments;
   text.value = toTXT(segs);
   meta.textContent = segs.length ? readyIn(res.ms, res.backend, res.duration, res.language) : 'No speech found in this file.';

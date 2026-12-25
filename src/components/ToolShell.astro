@@ -1,20 +1,23 @@
 ---
 // Shared tool UI: file picker, model + language choice, progress, errors. Tool-specific output goes in the slot.
 import Icon from './Icon.astro';
-interface Props { accept: string; action: string; pick: string; whisper?: boolean; to?: string } // whisper: show model + language menus; to: converter target
-const { accept, action, pick, whisper = true, to } = Astro.props;
+interface Props { accept: string; action: string; pick: string; whisper?: boolean; to?: string; many?: 'each' | 'order' } // whisper: show model + language menus; to: converter target; many: takes several files
+const { accept, action, pick, whisper = true, to, many } = Astro.props;
 const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', 'Spanish'], ['pt', 'Portuguese'], ['id', 'Indonesian'], ['bn', 'Bengali'], ['ta', 'Tamil'], ['te', 'Telugu'], ['mr', 'Marathi'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
 ---
 <section class="tool" data-tool data-accept={accept} data-to={to}>
   <div class="drop" data-drop role="button" tabindex="0" aria-label={pick}>
     <span class="up"><Icon name="upload" size={26} /></span>
     <span class="btn big" data-pick>{pick}</span>
-    <span class="fmt">or drop a file here</span>
+    <span class="fmt">{many ? 'or drop files here' : 'or drop a file here'}</span>
   </div>
   <div class="panel" data-opts hidden>
-    <div class="file" data-file hidden>
+    {many ? <Fragment>
+      <ul class={`files ${many}`} data-list></ul>
+      <button class="link add" type="button" data-add>Add more files</button>
+    </Fragment> : <div class="file" data-file hidden>
       <Icon name="check" size={18} class="ok" /><span data-name></span><button class="link" type="button" data-change>Change</button>
-    </div>
+    </div>}
     <div class="opts">
       {whisper && <label>Model <select data-model></select></label>}
       {whisper && <label>Language <select data-lang>{LANGS.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>}
@@ -26,6 +29,9 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
       <div class="row"><span data-label></span><button class="link" type="button" data-cancel>Cancel</button></div>
     </div>
     <p class="err" data-err hidden role="alert"></p>
+    {many && <div class="sum" data-out hidden>
+      <span data-meta></span><button class="btn" type="button" data-dlall>{many === 'order' ? 'Download PDF' : 'Download all as ZIP'}</button>
+    </div>}
   </div>
   <slot />
 </section>
@@ -42,4 +48,23 @@ const LANGS = [['', 'Auto-detect'], ['en', 'English'], ['hi', 'Hindi'], ['es', '
 .bar{height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .status .row{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-top:.45rem}
+.files{list-style:none;margin:0;padding:0;max-height:22rem;overflow-y:auto}
+.files li{display:flex;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.files.order li{cursor:grab}
+.files li.drag{opacity:.5}
+.files .text{flex:1;min-width:0}
+.files img{width:2.75rem;height:2.75rem;flex:none;object-fit:cover;border-radius:8px;background:var(--surface)}
+.files .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .info{display:block;font-size:.85rem;color:var(--muted)}
+.files .info.bad{color:var(--danger)}
+.files .get{padding:.4rem .8rem;font-size:.9rem}
+.files .x{width:2.25rem;height:2.25rem;flex:none;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:1.15rem;line-height:1;cursor:pointer}
+.files .x:hover{background:var(--surface);color:var(--text)}
+.files .x:disabled{opacity:.3;cursor:default}
+.panel.busy .files .x,.panel.busy .add{visibility:hidden}
+@media (max-width:520px){.files{max-height:60vh}.files li{flex-wrap:wrap}.files .get{order:1;flex-basis:100%}.sum .btn{width:100%}}
+.add{margin:.8rem 0 0}
+.panel.empty>:not(.err){display:none}
+.panel.empty{border:0;padding:0}
+.sum{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;border-top:1px solid var(--border);margin-top:1rem;padding-top:1rem;color:var(--muted);font-size:.92rem}
 </style>
