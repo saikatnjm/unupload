@@ -58,12 +58,16 @@ async function decode(file: File): Promise<Float32Array> {
   const track = await input.getPrimaryAudioTrack();
   if (!track) throw new Error('NO_AUDIO');
   const duration = await input.computeDuration();
-  const parts: Float32Array[] = [];
+  // Time zero is where the first track starts, the same as in the preview and the burned video. Sound may begin later.
+  const start = Math.max(0, await input.getFirstTimestamp());
+  const parts: { at: number; pcm: Float32Array }[] = [];
   let n = 0;
   const output = new Output({ format: new WavOutputFormat(), target: new NullTarget() });
   const conv = await Conversion.init({
     input,
     output,
+    tracks: 'primary', // the default language, not simply the first one in the file
+    trim: { start },
     video: { discard: true },
     audio: {
       numberOfChannels: 1,
@@ -71,7 +75,9 @@ async function decode(file: File): Promise<Float32Array> {
       process: (s) => {
         const buf = new Float32Array(s.numberOfFrames);
         s.copyTo(buf, { planeIndex: 0, format: 'f32-planar' });
-        parts.push(buf);
+        const at = Math.round(s.timestamp * SR);
+        if (at > n + SR * 0.02) n = at; // a gap in the sound: keep later words on time (tiny rounding steps are not gaps)
+        parts.push({ at: n, pcm: buf });
         n += buf.length;
         return s;
       },
@@ -82,8 +88,7 @@ async function decode(file: File): Promise<Float32Array> {
   await conv.execute();
   input.dispose?.();
   const out = new Float32Array(n);
-  let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
+  for (const p of parts) out.set(p.pcm, p.at);
   if (!n && duration > 0) throw new Error('unsupported codec');
   return out;
 }
@@ -108,32 +113,46 @@ async function detectLanguage(win: Float32Array): Promise<string | null> {
   }
 }
 
+/** Whisper often starts a sentence at the silence before it. Move the start to the first sound. */
+function skipSilence(audio: Float32Array, start: number, end: number) {
+  const step = 0.1;
+  let t = start;
+  while (t + step < end && rms(audio.subarray(Math.round(t * SR), Math.round((t + step) * SR))) < 0.003) t += step;
+  return t + step < end ? Math.max(start, t - step) : start; // a little early reads better; all silent: leave it
+}
+
 async function transcribe(audio: Float32Array, language: string | null, onSegs: (s: Segment[]) => void) {
   const W = 30 * SR, duration = audio.length / SR, segs: Segment[] = [];
   let detected = language;
-  let seek = 0;
+  let seek = 0, span = W;
   while (seek < audio.length - SR / 2) {
-    const win = audio.subarray(seek, Math.min(seek + W, audio.length));
-    const isLast = seek + W >= audio.length;
+    const win = audio.subarray(seek, Math.min(seek + span, audio.length));
+    const isLast = seek + span >= audio.length;
     let advance = win.length;
     if (rms(win) > 0.003) {
       if (!detected) detected = await detectLanguage(win);
       const out = await asr(win, { return_timestamps: true, task: 'transcribe', ...(detected ? { language: detected } : {}) });
       let chunks: { text: string; timestamp: [number, number | null] }[] = out.chunks ?? [{ text: out.text, timestamp: [0, win.length / SR] }];
+      // Fast speech in scripts that need many tokens (Bengali, for example) can fill the model's limit of 448 in one go,
+      // and the rest would be lost: listen to a shorter piece instead.
+      if (chunks.length === 1 && chunks[0].timestamp[1] == null && win.length > 8 * SR && asr.tokenizer.encode(chunks[0].text).length > 400) { span = Math.ceil(win.length / 2); continue; }
       // Like OpenAI's long-form decoding: drop a cut-off last segment and restart the next window at its start.
-      if (!isLast && chunks.length > 1) {
+      if (!isLast && chunks.length) {
         const last = chunks[chunks.length - 1];
-        const cut = last.timestamp[1] == null || last.timestamp[1] > 29;
-        if (cut && last.timestamp[0] * SR > 5 * SR) { advance = Math.round(last.timestamp[0] * SR); chunks = chunks.slice(0, -1); }
+        const cut = last.timestamp[1] == null || last.timestamp[1] > win.length / SR - 1;
+        if (cut) { if (chunks.length > 1 && last.timestamp[0] > 5) { advance = Math.round(last.timestamp[0] * SR); chunks = chunks.slice(0, -1); } }
+        // It ended early but there is still sound: a sentence crossing the edge was left out. Start the next window there.
+        else if (rms(win.subarray(Math.round(last.timestamp[1]! * SR))) > 0.003) advance = Math.round(Math.max(5, last.timestamp[1]!) * SR);
       }
       const base = seek / SR;
       const fresh = chunks
         .map((c) => ({ start: base + c.timestamp[0], end: base + (c.timestamp[1] ?? win.length / SR), text: c.text.trim() }))
-        .filter((c) => c.text && c.end > c.start);
+        .filter((c) => c.text && c.end > c.start)
+        .map((c) => ({ ...c, start: skipSilence(audio, c.start, c.end) }));
       segs.push(...fresh);
       onSegs(fresh);
     }
-    seek += advance;
+    seek += advance; span = W;
     post({ type: 'progress', value: Math.min(1, seek / audio.length) });
   }
   return { segs, duration, language: detected };

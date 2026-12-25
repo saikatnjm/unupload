@@ -1,14 +1,24 @@
 import type { Locale } from '../config/site';
 import type { IconName } from '../components/Icon.astro';
 import { CONVERT, type Target } from './convert';
+import { IMAGES } from './images';
+import { SQUEEZE } from './squeeze';
+
+export type Group = 'media' | 'images' | 'pdf';
+/** Home page sections and header links. */
+export const GROUPS: { id: Group; name: string }[] = [
+  { id: 'media', name: 'Video and audio' }, { id: 'images', name: 'Photos' }, { id: 'pdf', name: 'PDF' },
+];
 
 export interface Tool {
   slug: string;          // URL path, no slashes
-  key: 'transcribe' | 'subtitles' | 'vocals' | 'background' | 'convert';
-  listed?: false;        // format-pair pages: not in the header, footer or home pills
+  key: 'transcribe' | 'subtitles' | 'vocals' | 'background' | 'convert' | 'img-compress' | 'img-convert' | 'pdf-merge' | 'pdf-compress' | 'video-compress';
+  group: Group;          // section on the home page and link in the header
+  listed?: false;        // format-pair pages: not in the footer or on the home page
+  hub?: { title: string }; // lists every unlisted page with the same key under this heading
+  ui?: { accept: string; action: string; pick: string; to?: string }; // file tools: what they open and do
   convert?: { to: Target | null; accept: string }; // converter pages (to: null = format menu)
   nav: string;           // short name for links
-  short: string;         // header link label
   icon: IconName;
   sample: { file: string; lines: [string, string][] }; // illustrative result, labelled "Example"
   title: string;         // <title>
@@ -28,9 +38,8 @@ const PRIVACY_FAQ = {
 const en: Tool[] = [
   {
     slug: 'transcribe-audio-to-text',
-    key: 'transcribe',
+    key: 'transcribe', group: 'media',
     nav: 'Transcribe audio to text',
-    short: 'Transcribe',
     icon: 'text',
     sample: { file: 'interview.mp3 · English', lines: [['00:00', 'So tell me how the project started.'], ['00:04', 'It began as a weekend experiment,'], ['00:07', 'and then people started using it.']] },
     title: 'Transcribe Audio to Text Free, No Upload, No Limits | Unupload',
@@ -54,9 +63,8 @@ const en: Tool[] = [
   },
   {
     slug: 'add-subtitles-to-video',
-    key: 'subtitles',
+    key: 'subtitles', group: 'media',
     nav: 'Add subtitles to video',
-    short: 'Subtitles',
     icon: 'cc',
     sample: { file: 'travel-vlog.mp4 · English', lines: [['1', 'We landed just before sunrise'], ['2', 'and the whole city was still asleep.'], ['3', 'First stop: the old market.']] },
     title: 'Add Subtitles to Video Free, No Watermark, No Upload | Unupload',
@@ -80,9 +88,8 @@ const en: Tool[] = [
   },
   {
     slug: 'remove-vocals-from-song',
-    key: 'vocals',
+    key: 'vocals', group: 'media',
     nav: 'Vocal remover',
-    short: 'Vocals',
     icon: 'mic-off',
     sample: { file: 'my-song.mp3', lines: [['Music', 'my-song (music).wav · karaoke track'], ['Vocals', 'my-song (vocals).wav · a cappella']] },
     title: 'Vocal Remover Free: Remove Vocals From Any Song, No Upload | Unupload',
@@ -106,9 +113,8 @@ const en: Tool[] = [
   },
   {
     slug: 'remove-background-from-photo',
-    key: 'background',
+    key: 'background', group: 'images',
     nav: 'Remove background',
-    short: 'Background',
     icon: 'photo-off',
     sample: { file: 'portrait.jpg', lines: [['PNG', 'portrait (no background).png · transparent'], ['JPG', 'portrait (white background).jpg']] },
     title: 'Remove Background From Photos of People Free, No Upload | Unupload',
@@ -127,11 +133,11 @@ const en: Tool[] = [
       { q: 'Why only people?', a: 'We only use AI models whose licence clearly allows free use by anyone. This tool uses MODNet, an open-source model made for portraits. The best general-purpose models were trained on data that does not allow that yet.' },
       { q: 'Is the result full size?', a: 'Yes. The PNG has the same resolution as your photo, with no watermark and no limits on size or number of photos.' },
     ],
-    related: ['remove-vocals-from-song', 'add-subtitles-to-video'],
+    related: ['compress-image', 'convert-image', 'heic-to-jpg'],
   },
 ];
-export const TOOLS: Record<Locale, Tool[]> = { en: [...en, ...CONVERT] };
-/** Tools shown in the header, footer and home page. */
+export const TOOLS: Record<Locale, Tool[]> = { en: [...en, ...CONVERT, ...SQUEEZE, ...IMAGES] };
+/** Tools shown in the footer and on the home page. */
 export const MAIN = TOOLS.en.filter((t) => t.listed !== false);
 
 /** Shown on the home page as "soon"; no page yet. */

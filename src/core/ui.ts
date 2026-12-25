@@ -44,8 +44,8 @@ export function toolShell(onRun: (r: Run) => Promise<void>, onCancel: () => void
     show(drop, false); show(fileRow, true); show(opts, true); show(err, false);
     onFile?.(f);
   };
-  dropzone(drop, root.dataset.accept!, setFile);
-  take().then((f) => f && setFile(f)); // a file picked on the home page
+  dropzone(drop, root.dataset.accept!, ([f]) => setFile(f));
+  take().then(([f]) => f && setFile(f)); // a file picked on the home page
   $('change').addEventListener('click', () => { if (!busy) drop.querySelector('input')!.click(); });
 
   const run: Omit<Run, 'file' | 'size' | 'language'> = {
@@ -74,5 +74,5 @@ export function toolShell(onRun: (r: Run) => Promise<void>, onCancel: () => void
   });
   $('cancel').addEventListener('click', () => onCancel());
 
-  return { run, root, fail(e: unknown) { console.error(e); err.textContent = friendlyError(e); show(err, true); } };
+  return { run, root, lock(on: boolean) { busy = on; start.disabled = on; show(status, on); }, fail(e: unknown) { console.error(e); err.textContent = friendlyError(e); show(err, true); } };
 }

@@ -2,7 +2,7 @@
   "name": "unupload",
   "type": "module",
   "version": "0.1.0",
-  "description": "AI video, audio and image tools that never upload your files.",
+  "description": "Video, audio, photo and PDF tools that never upload your files.",
   "license": "MIT",
   "homepage": "https://unupload.pages.dev",
   "repository": {
@@ -18,11 +18,13 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
+    "@cantoo/pdf-lib": "^2.11.1",
     "@huggingface/transformers": "^4.3.2",
     "@mediabunny/aac-encoder": "^1.66.7",
     "@mediabunny/flac-encoder": "^1.66.7",
     "@mediabunny/mp3-encoder": "^1.66.7",
     "astro": "^7.5.1",
+    "libheif-js": "^1.23.7",
     "mediabunny": "^1.66.7",
     "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"
   },

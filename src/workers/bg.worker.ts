@@ -18,6 +18,13 @@ const onnx = (env.backends as any).onnx;
 onnx.wasm.wasmPaths = RUNTIME_HOST || `https://cdn.jsdelivr.net/npm/onnxruntime-web@${onnx.versions?.web}/dist/`;
 if ((self as any).crossOriginIsolated) onnx.wasm.numThreads = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
 
+// The library asks the network whether the model's files exist, even when it has them. Offline, answer from the saved copy.
+(env as any).fetch = (url: string | URL, init?: RequestInit) => fetch(url, init).catch(async (e) => {
+  const saved = 'caches' in self && (await (await caches.open('transformers-cache')).match(String(url).replace('/resolve/main/', `/resolve/${MODNET.rev}/`)));
+  if (saved) return saved;
+  throw e;
+});
+
 let remover: any = null;
 
 async function load() {

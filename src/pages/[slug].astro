@@ -7,6 +7,12 @@ import SubtitlesScript from '../components/SubtitlesScript.astro';
 import VocalsScript from '../components/VocalsScript.astro';
 import BackgroundScript from '../components/BackgroundScript.astro';
 import ConvertScript from '../components/ConvertScript.astro';
+import ImageCompressScript from '../components/ImageCompressScript.astro';
+import ImageConvertScript from '../components/ImageConvertScript.astro';
+import PdfMergeScript from '../components/PdfMergeScript.astro';
+import PdfCompressScript from '../components/PdfCompressScript.astro';
+import VideoCompressScript from '../components/VideoCompressScript.astro';
+import SizePick from '../components/SizePick.astro';
 import { TARGETS } from '../data/convert';
 import { TOOLS, toolBySlug, type Tool } from '../data/tools';
 import { COMPETITORS } from '../data/compare';
@@ -28,10 +34,11 @@ const jsonld = [
     mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
 ];
-const hub = !!tool.convert && !tool.convert.to;
-// The converter hub links to every format page; other pages link to their related tools.
-const related = hub ? TOOLS.en.filter((t) => t.listed === false) : tool.related.map((s) => toolBySlug('en', s)!).filter(Boolean);
-const isVideo = tool.key === 'subtitles', isSong = tool.key === 'vocals', isPhoto = tool.key === 'background', cv = tool.convert;
+// A hub links to every format page with the same engine; every page links to its related tools.
+const formats = tool.hub ? TOOLS.en.filter((t) => t.listed === false && t.key === tool.key) : [];
+const related = tool.related.map((s) => toolBySlug('en', s)!).filter(Boolean);
+const isVideo = tool.key === 'subtitles', isSong = tool.key === 'vocals', isPhoto = tool.key === 'background', cv = tool.convert, ui = tool.ui;
+const isShrink = tool.key === 'video-compress', many = ui && !isShrink ? (tool.key === 'pdf-merge' ? 'order' : 'each') : undefined;
 const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 ---
 <Base title={tool.title} description={tool.description} jsonld={jsonld}>
@@ -42,11 +49,12 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
   </section>
 
   <ToolShell
-    accept={cv ? cv.accept : isPhoto ? 'image/*' : isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.flac,.mkv,.mov'}
-    action={cv ? 'Convert' : isPhoto ? 'Remove background' : isVideo ? 'Generate subtitles' : isSong ? 'Remove vocals' : 'Transcribe'}
-    pick={cv ? (cv.accept.startsWith('video') ? 'Choose a video' : 'Choose a file') : isPhoto ? 'Choose a photo' : isVideo ? 'Choose a video' : isSong ? 'Choose a song' : 'Choose audio or video'}
-    whisper={!isSong && !isPhoto && !cv}
-    to={cv?.to ?? undefined}
+    accept={ui ? ui.accept : cv ? cv.accept : isPhoto ? 'image/*' : isVideo ? 'video/*,.mkv,.mov' : 'audio/*,video/*,.m4a,.flac,.mkv,.mov'}
+    action={ui ? ui.action : cv ? 'Convert' : isPhoto ? 'Remove background' : isVideo ? 'Generate subtitles' : isSong ? 'Remove vocals' : 'Transcribe'}
+    pick={ui ? ui.pick : cv ? (cv.accept.startsWith('video') ? 'Choose a video' : 'Choose a file') : isPhoto ? 'Choose a photo' : isVideo ? 'Choose a video' : isSong ? 'Choose a song' : 'Choose audio or video'}
+    whisper={!isSong && !isPhoto && !cv && !ui}
+    to={cv?.to ?? ui?.to}
+    many={many}
   >
     {tool.key === 'transcribe' && (
       <div class="out" data-out hidden>
@@ -91,6 +99,19 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
         </div>
       </div>
     )}
+    {tool.key === 'img-compress' && <SizePick slot="opts" label="Size" options={[['', 'Good quality'], ['20000', 'Under 20 KB'], ['50000', 'Under 50 KB'], ['100000', 'Under 100 KB'], ['200000', 'Under 200 KB'], ['500000', 'Under 500 KB'], ['1000000', 'Under 1 MB']]} />}
+    {tool.key === 'img-compress' && <label slot="opts">Format <select data-fmt><option value={ui!.to ?? ''}>{ui!.to ? 'JPG' : 'Same as original'}</option>{!ui!.to && <option value="jpg">JPG</option>}<option value="webp">WebP</option></select></label>}
+    {tool.key === 'img-convert' && !ui!.to && <label slot="opts">Format <select data-fmt><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>}
+    {tool.key === 'pdf-compress' && <SizePick slot="opts" label="Size" unit="MB" options={[['', 'Good quality'], ['small', 'Smallest file'], ['200000', 'Under 200 KB'], ['500000', 'Under 500 KB'], ['1000000', 'Under 1 MB'], ['2000000', 'Under 2 MB'], ['5000000', 'Under 5 MB'], ['10000000', 'Under 10 MB']]} />}
+    {isShrink && <SizePick slot="opts" label="Size" unit="MB" value="25000000" options={[['', 'Good quality'], ['10000000', 'Under 10 MB'], ['18000000', 'Under 18 MB'], ['25000000', 'Under 25 MB'], ['50000000', 'Under 50 MB'], ['100000000', 'Under 100 MB']]} />}
+    {isShrink && <label slot="opts" data-vq>Resolution <select><option value="">Automatic</option><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option><option value="480">Up to 480p</option></select></label>}
+    {isShrink && (
+      <div class="out" data-out hidden>
+        <video controls playsinline preload="metadata"></video>
+        <p class="muted small" data-meta></p>
+        <div class="dl"><button class="btn" type="button" data-dl>Download</button></div>
+      </div>
+    )}
     {cv && !cv.to && <label slot="opts">Format <select data-to>{TARGETS.map((t) => <option value={t.to}>{t.label}</option>)}</select></label>}
     {cv && <label slot="opts" data-vq>Quality <select><option value="">Same as original</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label>}
     {cv && <label slot="opts" data-aq>Quality <select><option value="192">192 kbps</option><option value="320">320 kbps</option><option value="128">128 kbps</option></select></label>}
@@ -104,7 +125,7 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
   </div>
 
   <section class="band how">
-    <h2>How to {tool.h1.toLowerCase()}</h2>
+    <h2>How to {tool.h1[0].toLowerCase() + tool.h1.slice(1)}</h2>
     <div class="howgrid">
       <ol class="steps">{tool.steps.map((s) => <li><span>{s}</span></li>)}</ol>
       <figure class="sample" aria-label="Example result">
@@ -120,8 +141,13 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
   <h2>Questions</h2>
   {tool.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
 
+  {formats.length > 0 && <>
+    <h2>{tool.hub!.title}</h2>
+    <ul class="rel">{formats.map((r) => <li><a href={`/${r.slug}`}><Icon name={r.icon} size={17} />{r.nav}</a></li>)}</ul>
+  </>}
+
   {related.length > 0 && <>
-    <h2>{hub ? 'Popular conversions' : 'Related tools'}</h2>
+    <h2>Related tools</h2>
     <ul class="rel">{related.map((r) => <li><a href={`/${r.slug}`}><Icon name={r.icon} size={17} />{r.nav}</a></li>)}</ul>
   </>}
 
@@ -136,6 +162,11 @@ const rivals = COMPETITORS.filter((c) => c.tool === tool.slug);
 {tool.key === 'vocals' && <VocalsScript />}
 {tool.key === 'background' && <BackgroundScript />}
 {tool.key === 'convert' && <ConvertScript />}
+{tool.key === 'img-compress' && <ImageCompressScript />}
+{tool.key === 'img-convert' && <ImageConvertScript />}
+{tool.key === 'pdf-merge' && <PdfMergeScript />}
+{tool.key === 'pdf-compress' && <PdfCompressScript />}
+{tool.key === 'video-compress' && <VideoCompressScript />}
 
 <style is:global>
 .howgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.5rem;align-items:center}
