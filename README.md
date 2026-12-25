@@ -2,9 +2,9 @@
 
 # Unupload
 
-**Video, audio, photo and PDF tools that never upload your files.**
+**Video, audio, photo, PDF and developer tools that never upload your files.**
 
-Transcribe audio, add subtitles, remove vocals or backgrounds, convert and compress video, audio and photos, merge and compress PDFs: free, with no signup, no watermark and no limits.
+Transcribe audio, add subtitles, remove vocals or backgrounds, convert and compress video, audio and photos, merge and compress PDFs, and format JSON and SQL: free, with no signup, no watermark and no limits.
 Everything runs in your browser, so your files never leave your device.
 
 ![Free](https://img.shields.io/badge/price-free-c2570c?style=flat-square)
@@ -52,6 +52,7 @@ Each competitor fact links to the vendor's own page, with the date it was checke
 | [HEIC to JPG](https://unupload.pages.dev/heic-to-jpg) | iPhone photos to full-size JPG, or [PNG](https://unupload.pages.dev/heic-to-png). | Live |
 | [Merge PDF](https://unupload.pages.dev/merge-pdf) | Several PDFs into one, in the order you choose. Links, bookmarks and form fields are kept. | Live |
 | [Compress PDF](https://unupload.pages.dev/compress-pdf) | Smaller PDFs, with an optional size limit. Only the pictures are recompressed, so text stays selectable. | Live |
+| [Developer tools](https://unupload.pages.dev/dev/) | JSON and SQL formatters, UUID, cron, time, Base64, URL, JWT, regex and compare. No analytics on these pages, and a browser rule stops them from sending anything. | Live |
 
 ## How it works
 
@@ -63,6 +64,7 @@ Each competitor fact links to the vendor's own page, with the date it was checke
 - **Photo tools:** the browser's own decoders and encoders in a worker. To hit a size, quality goes down first, then the dimensions. Small PNGs use a 256-colour palette ([UPNG.js](https://github.com/photopea/UPNG.js), MIT). HEIC uses the browser's decoder if it has one, otherwise [libheif](https://github.com/strukturag/libheif) (LGPL), a separate 2 MB file loaded only then.
 - **PDF tools:** [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (MIT, Cantoo's maintained fork). Compressing replaces the pictures inside the PDF and drops unused objects; pages are never turned into pictures. Protected PDFs are refused with a clear message.
 - **Reading and writing media:** [Mediabunny](https://mediabunny.dev/) with the browser's WebCodecs. Files are read in pieces straight from disk, so large videos don't need to fit in memory. Burned-in subtitles are written to the browser's private file storage, then saved where you choose.
+- **Developer tools:** plain TypeScript with no framework, under `/dev/`. SQL formatting uses [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) (MIT); everything else is written here. Each page has a strict Content Security Policy with `connect-src 'none'`, so its scripts cannot send what you paste ([how to check](https://unupload.pages.dev/dev/privacy)). They have their own service worker, limited to `/dev/`, which saves all ten tools on the first visit.
 - **Long recordings:** audio is cut into 30-second windows, the same way Whisper's reference code does it. Silent parts are skipped and the language is detected from the first speech.
 - **Heavy work runs in Web Workers**, so the page stays responsive, and every step shows progress and the time left.
 
@@ -75,7 +77,7 @@ Only these, and never your file:
 | The page itself (Cloudflare Pages) | When you open it | Static HTML, CSS and JS |
 | Whisper, Spleeter and MODNet model files (huggingface.co) | The first time you run a model | Shown with its size before it starts; cached by your browser afterwards |
 | ONNX Runtime `.wasm` (cdn.jsdelivr.net) | The first time you run a tool | The runtime is too large for Cloudflare Pages' 25 MiB file limit |
-| Cloudflare Web Analytics | When you open a page | Counts page views without cookies or cross-site tracking |
+| Cloudflare Web Analytics | When you open a page, except the developer tools | Counts page views without cookies or cross-site tracking |
 
 You can turn off Wi-Fi after the model has loaded, and the tool keeps working.
 
@@ -111,8 +113,14 @@ git clone https://github.com/saikatnjm/unupload.git
 cd unupload
 npm install --ignore-scripts   # skips onnxruntime-node's native download; the site doesn't use it
 npm run dev                    # http://localhost:4321
-npm run build                  # static site in dist/, then the size budget check
+npm run build                  # static site in dist/, then the developer tools and the size budget check
+npm run serve                  # serves dist/ with the real headers, http://localhost:4321
+npm test                       # type check and unit tests of the developer tools
 ```
+
+`npm run dev` does not show the developer tools under `/dev/`: use `npm run build` and `npm run serve` for those. After a change in `dev-tools/`, `npm run dev-tools` rebuilds only that part.
+
+The browser tests of the developer tools need a built site and a browser: `CHROME=/path/to/chrome node dev-tools/test/browser/run.mjs` (also `both.mjs`, `a11y.mjs` and `update.mjs`; `FIREFOX=` takes Playwright's Firefox).
 
 `npm run build` fails if any page goes over its size budget (HTML + CSS 25 KB and JS 40 KB, gzipped) or if any file is over Cloudflare Pages' 25 MiB limit.
 
@@ -127,6 +135,7 @@ npm run build                  # static site in dist/, then the size budget chec
 | `src/core/` | Browser-side helpers: drop zone, progress and time left, model catalogue, multi-file list, captions (SRT/VTT/TXT), ZIP and DOCX writers |
 | `src/workers/` | The heavy work of every tool, in Web Workers |
 | `src/tools/` | The script for each tool page |
+| `dev-tools/` | The developer tools under `/dev/`: `src/core` (the logic), `src/client` (page scripts and workers), `src/pages`, their own build and tests |
 | `scripts/check-budget.mjs` | The size budget that runs after every build |
 | `public/` | Service worker (offline support), manifest, `_headers`, console signature |
 

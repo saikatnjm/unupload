@@ -4,11 +4,8 @@ import { CONVERT, type Target } from './convert';
 import { IMAGES } from './images';
 import { SQUEEZE } from './squeeze';
 
-export type Group = 'media' | 'images' | 'pdf';
-/** Home page sections and header links. */
-export const GROUPS: { id: Group; name: string }[] = [
-  { id: 'media', name: 'Video and audio' }, { id: 'images', name: 'Photos' }, { id: 'pdf', name: 'PDF' },
-];
+import { GROUPS, type Group } from './groups';
+export { GROUPS, type Group };
 
 export interface Tool {
   slug: string;          // URL path, no slashes

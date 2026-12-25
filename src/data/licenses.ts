@@ -28,4 +28,6 @@ export const LICENSES: { name: string; use: string; license: string; url: string
   { name: 'protobuf.js', use: 'Used by ONNX Runtime', license: 'BSD-3-Clause', url: 'https://github.com/protobufjs/protobuf.js' },
   { name: 'guid-typescript', use: 'Used by ONNX Runtime', license: 'ISC', url: 'https://github.com/NicolasDeveloper/guid-typescript' },
   { name: 'Astro', use: 'Builds this website (not shipped)', license: 'MIT', url: 'https://github.com/withastro/astro' },
+  { name: 'sql-formatter', use: 'Formats SQL in the developer tools', license: 'MIT', url: 'https://github.com/sql-formatter-org/sql-formatter' },
+  { name: 'nearley', use: 'Parser inside sql-formatter', license: 'MIT', url: 'https://github.com/kach/nearley' },
 ];

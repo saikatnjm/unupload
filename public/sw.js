@@ -44,7 +44,7 @@ self.addEventListener('activate', (e) => e.waitUntil(
 ));
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/dev/')) return; // the developer tools have their own offline copy
   if (r.mode === 'navigate') {
     // Pages: network first so updates show, cache as fallback for offline.
     const page = fetch(r);

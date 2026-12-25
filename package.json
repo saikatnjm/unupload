@@ -2,7 +2,7 @@
   "name": "unupload",
   "type": "module",
   "version": "0.1.0",
-  "description": "Video, audio, photo and PDF tools that never upload your files.",
+  "description": "Video, audio, photo, PDF and developer tools that never upload your files.",
   "license": "MIT",
   "homepage": "https://unupload.pages.dev",
   "repository": {
@@ -13,7 +13,10 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-budget.mjs",
+    "build": "astro build && node dev-tools/scripts/build.mjs && node scripts/check-budget.mjs",
+    "dev-tools": "node dev-tools/scripts/build.mjs",
+    "serve": "node dev-tools/scripts/serve.mjs",
+    "test": "tsc -p dev-tools && node dev-tools/scripts/test.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
@@ -24,11 +27,19 @@
     "@mediabunny/flac-encoder": "^1.66.7",
     "@mediabunny/mp3-encoder": "^1.66.7",
     "astro": "^7.5.1",
+    "esbuild": "^0.28.2",
     "libheif-js": "^1.23.7",
     "mediabunny": "^1.66.7",
-    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "sql-formatter": "^15.10.1"
   },
   "engines": {
     "node": ">=22.23"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "croner": "^11.2.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
   }
 }
