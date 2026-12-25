@@ -35,12 +35,14 @@ const canonical = new URL(path, SITE_ORIGIN).href;
   <a class="logo" href="/">un<span>upload</span></a>
   <nav aria-label="Tools">
     {GROUPS.map((g) => <a href={`/#${g.id}`} aria-current={group === g.id ? 'true' : undefined}>{g.name}</a>)}
+    <a href="/#dev">Developer</a>
     <a class="cmp" href="/compare" aria-current={path.startsWith('/compare') ? 'page' : undefined}>Compare</a>
   </nav>
 </div></header>
 <main><div class="wrap"><slot /></div></main>
 <footer class="bot"><div class="wrap">
   {MAIN.map((t) => <a href={`/${t.slug}`}>{t.nav}</a>)}
+  <a href="/dev/">Developer tools</a>
   <br /><a href="/compare">Compare</a><a href="/licenses">Licenses</a><a href="/privacy">Privacy</a>
   <p class="muted" style="margin:.75rem 0 0">{BRAND.tagline}</p>
 </div></footer>

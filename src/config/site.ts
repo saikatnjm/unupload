@@ -6,7 +6,7 @@ export const MODEL_HOST = 'https://huggingface.co/';
 
 export const BRAND = {
   name: 'Unupload',
-  tagline: 'Video, audio, photo and PDF tools that never upload your files.',
+  tagline: 'Video, audio, photo, PDF and developer tools that never upload your files.',
 };
 
 export const LOCALES = ['en'] as const; // add 'pt', 'es' later
